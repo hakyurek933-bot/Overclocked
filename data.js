@@ -3,18 +3,18 @@ window.OVERCLOCKED_CONFIG = {
   discordUrl: "https://discord.gg/Sn4jpk8BrV",
   lastCheck: "20 Ara 2026",
 
-  // Kurucu hesabı (Giriş ekranından bu bilgilerle giriş yapınca Kurucu Paneli açılır)
+  // Kullanıcılar (şifreler düz metin yerine tuzlanmış SHA-256 hash olarak saklanır)
   defaultUsers: [
     {
       username: "kurucu",
       email: "kurucu@overclocked.win",
-      password: "admin123",
+      passwordHash: "f5c51fbe9ef61f6ca5331c4162dc910e505f0f3666408cce31570048dedcaf13",
       role: "kurucu"
     },
     {
       username: "booster_pro",
       email: "booster@overclocked.win",
-      password: "booster123",
+      passwordHash: "12763dd31baab7fed2ec2959a7d85024b276c6865aaae74449c20fdee588e387",
       role: "booster"
     }
   ],
@@ -267,7 +267,7 @@ window.OVERCLOCKED_CONFIG = {
     },
     {
       q: "Kurucu Paneli ile nasıl ürün eklerim?",
-      a: "Sağ üstten Giriş Yap'a tıklayıp kurucu hesabınızla (varsayılan: kurucu / admin123) giriş yapın. Header'da açılan Kurucu Paneli butonundan yeni ürün ekleyebilir veya mevcut ürünleri silebilirsiniz."
+      a: "Sağ üstten Giriş Yap'a tıklayıp yetkili kurucu hesabınızla giriş yapın. Header'da açılan Kurucu Paneli butonundan yeni ürün ekleyebilir veya mevcut ürünleri silebilirsiniz."
     },
     {
       q: "Canlı veritabanı bağlayabilir miyim?",

@@ -3,11 +3,20 @@
   if (!cfg) return;
 
   const LS = {
-    users: "oc_users_v2",
-    session: "oc_session_v2",
+    users: "oc_users_v3",
+    session: "oc_session_v3",
     tools: "oc_tools_v2",
     comments: "oc_comments_v2"
   };
+  const AUTH_SALT = "oc_salt_2026:";
+
+  async function hashPassword(plain) {
+    const data = new TextEncoder().encode(AUTH_SALT + plain);
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
 
   const statusMeta = {
     online: { label: "Çalışıyor", cls: "dot-online" },
@@ -346,14 +355,15 @@
   }
   authTabs.forEach((t) => t.addEventListener("click", () => openAuth(t.dataset.authMode)));
 
-  document.getElementById("authForm").addEventListener("submit", (e) => {
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const username = document.getElementById("authUsername").value.trim();
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
+    const passwordHash = await hashPassword(password);
 
     if (authMode === "login") {
-      const found = users.find((u) => (u.username === username || u.email === username) && u.password === password);
+      const found = users.find((u) => (u.username === username || u.email === username) && u.passwordHash === passwordHash);
       if (!found) {
         authError.textContent = "Kullanıcı adı veya şifre hatalı.";
         return;
@@ -368,7 +378,7 @@
         authError.textContent = "Bu kullanıcı adı zaten alınmış.";
         return;
       }
-      const newUser = { username, email, password, role: "uye" };
+      const newUser = { username, email, passwordHash, role: "uye" };
       users.push(newUser);
       writeLS(LS.users, users);
       session = { username: newUser.username, role: newUser.role };
