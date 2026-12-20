@@ -37,9 +37,9 @@
       <nav class="nav-links" aria-label="Ana menü">
         <a href="#kategoriler">Kategoriler</a>
         <a href="#araclar">Ürünler</a>
+        <a href="#cekilis">Çekilişler</a>
         <a href="#duvar">Topluluk Duvarı</a>
         <a href="#durum">Durum</a>
-        <a href="#sss">SSS</a>
       </nav>
 
       <div class="header-actions" id="headerAuthArea">
@@ -137,6 +137,21 @@
 
         <div class="filter-bar" id="filterBar" role="tablist" aria-label="Kategori filtresi"></div>
         <div class="tools-grid" id="toolsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Çekilişler -->
+    <section id="cekilis" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ETKİNLİK</p>
+            <h2>Çekilişler</h2>
+          </div>
+          <span class="mono-muted">Katılmak için takma adını yaz veya giriş yap.</span>
+        </div>
+
+        <div class="giveaway-grid" id="giveawayGrid"></div>
       </div>
     </section>
 
@@ -337,10 +352,11 @@
         </div>
       </div>
 
-      <div class="admin-tabs admin-tabs-5" role="tablist">
-        <button type="button" class="auth-tab active" data-admin-tab="stats">İstatistikler</button>
+      <div class="admin-tabs admin-tabs-6" role="tablist">
+        <button type="button" class="auth-tab active" data-admin-tab="stats">İstatistik</button>
         <button type="button" class="auth-tab" data-admin-tab="bcast">Duyuru</button>
         <button type="button" class="auth-tab" data-admin-tab="products">Ürünler</button>
+        <button type="button" class="auth-tab" data-admin-tab="giveaways">Çekiliş</button>
         <button type="button" class="auth-tab" data-admin-tab="ban">Ban</button>
         <button type="button" class="auth-tab" data-admin-tab="account">Hesap</button>
       </div>
@@ -444,6 +460,36 @@
           </div>
         </form>
         <div class="admin-list" id="adminToolsList"></div>
+      </div>
+
+      <!-- Çekiliş Sekmesi -->
+      <div class="admin-pane" id="pane-giveaways" hidden>
+        <form id="addGiveawayForm" class="stack-form">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="gwTitle">Çekiliş Başlığı</label>
+              <input type="text" id="gwTitle" placeholder="Örn: Haftalık VIP Çekilişi" required />
+            </div>
+            <div class="form-row">
+              <label for="gwPrize">Ödül</label>
+              <input type="text" id="gwPrize" placeholder="Örn: 1 Aylık Booster Paket" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="gwEnds">Bitiş Tarihi / Not</label>
+              <input type="text" id="gwEnds" placeholder="Örn: 25 Ara 2026 21:00" required />
+            </div>
+            <div class="form-row">
+              <label for="gwWinnersCount">Kazanan Sayısı</label>
+              <input type="number" id="gwWinnersCount" min="1" max="10" value="1" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">+ Çekiliş Başlat</button>
+          </div>
+        </form>
+        <div class="admin-list" id="adminGiveawaysList"></div>
       </div>
 
       <!-- Ban & Moderasyon Sekmesi -->

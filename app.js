@@ -9,6 +9,7 @@
     comments: "oc_comments_v5",
     bcast: "oc_bcast_v5",
     bans: "oc_bans_v5",
+    giveaways: "oc_giveaways_v1",
     visitsLocal: "oc_visits_local_v1"
   };
   const VISIT_API_BASE = "https://api.counterapi.dev/v1/overclocked-win-site/visits";
@@ -100,6 +101,7 @@
   let comments = readLS(LS.comments, cfg.defaultComments || []);
   let broadcast = readLS(LS.bcast, cfg.defaultBroadcast || null);
   let bannedUsers = readLS(LS.bans, cfg.defaultBannedUsers || []);
+  let giveaways = readLS(LS.giveaways, cfg.defaultGiveaways || []);
   let isAdmin = Boolean(session && (session.role === "kurucu" || session.role === "yonetici"));
   let authMode = "login";
 
@@ -190,6 +192,10 @@
 
     categoryGrid.querySelectorAll("[data-jump]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.dataset.jump === "ÇEKİLİŞ") {
+          document.getElementById("cekilis").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
         activeCategory = btn.dataset.jump;
         renderFilters();
         renderTools();
@@ -343,6 +349,69 @@
       .join("");
   }
 
+  function renderGiveaways() {
+    const grid = document.getElementById("giveawayGrid");
+    if (!grid) return;
+    if (!giveaways.length) {
+      grid.innerHTML = `<div class="empty-state">Şu an aktif çekiliş yok. Yeni çekilişler burada duyurulacak.</div>`;
+      return;
+    }
+
+    grid.innerHTML = giveaways
+      .map((g) => {
+        const ended = Array.isArray(g.winners) && g.winners.length > 0;
+        const count = (g.entries || []).length;
+        const defaultName = session ? session.username : "";
+        return `
+          <article class="giveaway-card ${ended ? "ended" : ""}">
+            <div class="tool-top">
+              <span class="cat-badge" style="margin:0;">${ended ? "TAMAMLANDI" : "AKTİF"}</span>
+              <span class="tool-ver">${count} Katılımcı</span>
+            </div>
+            <h3>${escapeHtml(g.title)}</h3>
+            <p class="giveaway-prize">Ödül: ${escapeHtml(g.prize)}</p>
+            <div class="giveaway-meta">
+              <span>Bitiş: ${escapeHtml(g.endsAt)}</span>
+              <span>${g.winnersCount} Kazanan</span>
+            </div>
+            ${
+              ended
+                ? `<div class="giveaway-winners">Kazanan: ${g.winners.map((w) => escapeHtml(w)).join(", ")}</div>`
+                : `<form class="giveaway-join-row" data-join-gw="${escapeHtml(g.id)}">
+                     <input type="text" name="nick" placeholder="Takma adın" value="${escapeHtml(defaultName)}" maxlength="24" required />
+                     <button type="submit" class="btn btn-sm btn-primary">Katıl</button>
+                   </form>`
+            }
+          </article>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-join-gw]").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nick = form.nick.value.trim();
+        if (!nick) return;
+        if (bannedUsers.some((u) => u.toLowerCase() === nick.toLowerCase())) {
+          showToast("Yasaklı kullanıcı çekilişe katılamaz.");
+          return;
+        }
+        const g = giveaways.find((item) => item.id === form.dataset.joinGw);
+        if (!g) return;
+        g.entries = g.entries || [];
+        if (g.entries.some((n) => n.toLowerCase() === nick.toLowerCase())) {
+          showToast("Bu isimle zaten katıldın.");
+          return;
+        }
+        g.entries.push(nick);
+        writeLS(LS.giveaways, giveaways);
+        renderGiveaways();
+        renderAdminLists();
+        showToast("Çekilişe katıldın!");
+      });
+    });
+  }
+
   function renderAdminLists() {
     const adminToolsList = document.getElementById("adminToolsList");
     if (adminToolsList) {
@@ -368,6 +437,61 @@
           writeLS(LS.tools, tools);
           renderAll();
           showToast("Ürün silindi.");
+        });
+      });
+    }
+
+    const adminGiveawaysList = document.getElementById("adminGiveawaysList");
+    if (adminGiveawaysList) {
+      adminGiveawaysList.innerHTML = giveaways.length
+        ? giveaways
+            .map((g) => {
+              const ended = Array.isArray(g.winners) && g.winners.length > 0;
+              return `
+                <div class="admin-list-item">
+                  <div>
+                    <strong>${escapeHtml(g.title)}</strong>
+                    <span class="muted"> · ${(g.entries || []).length} katılımcı ${ended ? "· Bitti" : "· Aktif"}</span>
+                  </div>
+                  <div class="tool-actions">
+                    ${!ended ? `<button type="button" class="btn btn-sm btn-primary" data-pick-gw="${escapeHtml(g.id)}">Kazanan Seç</button>` : ""}
+                    <button type="button" class="btn btn-danger-ghost" data-del-gw="${escapeHtml(g.id)}">Sil</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="admin-list-item"><span class="muted">Henüz çekiliş açılmadı.</span></div>`;
+
+      adminGiveawaysList.querySelectorAll("[data-pick-gw]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const g = giveaways.find((item) => item.id === btn.dataset.pickGw);
+          if (!g || !(g.entries || []).length) {
+            showToast("Kazanan seçmek için en az 1 katılımcı gerekli.");
+            return;
+          }
+          const pool = [...g.entries];
+          const winners = [];
+          const pickCount = Math.min(g.winnersCount || 1, pool.length);
+          for (let i = 0; i < pickCount; i++) {
+            const idx = Math.floor(Math.random() * pool.length);
+            winners.push(pool.splice(idx, 1)[0]);
+          }
+          g.winners = winners;
+          writeLS(LS.giveaways, giveaways);
+          renderGiveaways();
+          renderAdminLists();
+          showToast(`Kazanan: ${winners.join(", ")}`);
+        });
+      });
+
+      adminGiveawaysList.querySelectorAll("[data-del-gw]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          giveaways = giveaways.filter((item) => item.id !== btn.dataset.delGw);
+          writeLS(LS.giveaways, giveaways);
+          renderGiveaways();
+          renderAdminLists();
+          showToast("Çekiliş silindi.");
         });
       });
     }
@@ -640,6 +764,30 @@
     showToast("Ürün başarıyla eklendi.");
   });
 
+  // Add Giveaway Form (Admin)
+  const addGiveawayForm = document.getElementById("addGiveawayForm");
+  if (addGiveawayForm) {
+    addGiveawayForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const newGw = {
+        id: "gw-" + Date.now(),
+        title: document.getElementById("gwTitle").value.trim(),
+        prize: document.getElementById("gwPrize").value.trim(),
+        endsAt: document.getElementById("gwEnds").value.trim(),
+        winnersCount: Number(document.getElementById("gwWinnersCount").value) || 1,
+        entries: [],
+        winners: []
+      };
+      giveaways.unshift(newGw);
+      writeLS(LS.giveaways, giveaways);
+      e.target.reset();
+      renderGiveaways();
+      renderAdminLists();
+      showToast("Çekiliş başlatıldı!");
+    });
+  }
+
   // Ban Form
   document.getElementById("banForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -708,6 +856,7 @@
     renderCategories();
     renderFilters();
     renderTools();
+    renderGiveaways();
     renderStatusTable();
     renderComments();
     renderFaq();

@@ -26,6 +26,9 @@ window.OVERCLOCKED_CONFIG = {
   // Varsayılan yasaklı kullanıcılar listesi
   defaultBannedUsers: [],
 
+  // Varsayılan çekilişler (Admin Panelinden yenilerini açabilirsiniz)
+  defaultGiveaways: [],
+
   categoryCards: [
     {
       id: "VALORANT",
@@ -83,6 +86,14 @@ window.OVERCLOCKED_CONFIG = {
       title: "CRAFTRISE",
       desc: "CraftRise config, texture & araçlar",
       cta: "Ürünleri İncele"
+    },
+    {
+      id: "ÇEKİLİŞ",
+      badge: "ETKİNLİK",
+      title: "ÇEKİLİŞLER",
+      desc: "Ücretsiz ödül ve VIP çekilişleri",
+      cta: "Çekilişe Katıl",
+      vip: true
     }
   ],
 
