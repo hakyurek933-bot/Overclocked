@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overclocked — Ücretsiz Oyun Araçları &amp; Modüller</title>
+  <meta name="description" content="Overclocked: Reklamsız, ücretsiz, yüksek performanslı ve güncel oyun araçları platformu." />
+  <meta name="theme-color" content="#070709" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Overclocked Ana Sayfa">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">OVERCLOCKED</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Ana menü">
+        <a href="#araclar">Araçlar</a>
+        <a href="#durum">Durum</a>
+        <a href="#neden">Neden Biz?</a>
+        <a href="#sss">SSS</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#durum" class="status-pill" id="globalStatusPill">
+          <span class="dot dot-online"></span>
+          <span>Sistemler Aktif</span>
+        </a>
+        <a href="#" class="btn btn-sm btn-primary" id="headerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-kicker">
+          <span class="mono-tag">BUILD 2026.12</span>
+          <span class="sep">/</span>
+          <span class="mono-muted">ÜCRETSİZ &amp; AÇIK ERİŞİM</span>
+        </div>
+
+        <h1 class="hero-title">
+          Sıfır ücret.<br />
+          Sıfır boş laf.<br />
+          <span class="accent">Maksimum hız.</span>
+        </h1>
+
+        <p class="hero-sub">
+          Piyasadaki reklam dolu, kırık ve karmaşık ücretsiz sitelere inat;
+          tek noktadan güncel, temiz ve hızlı erişilebilir Overclocked araç kütüphanesi.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#araclar" class="btn btn-primary btn-lg">
+            <span>Araçları İncele</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+          <a href="#" class="btn btn-ghost btn-lg" id="heroDiscordBtn" target="_blank" rel="noopener noreferrer">
+            Topluluğa Katıl
+          </a>
+        </div>
+
+        <div class="telemetry-strip" aria-label="Platform özeti">
+          <div class="telemetry-item">
+            <span class="telemetry-label">AKTİF ARAÇ</span>
+            <span class="telemetry-value" id="statActiveCount">—</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">FİYAT</span>
+            <span class="telemetry-value">%0 <small>FREE</small></span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">SON KONTROL</span>
+            <span class="telemetry-value" id="statLastCheck">Bugün</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">DESTEK</span>
+            <span class="telemetry-value">Win 10 / 11</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="araclar" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">KÜTÜPHANE</p>
+            <h2>Tüm Araçlar</h2>
+          </div>
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Araç veya oyun ara..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="filter-bar" id="filterBar" role="tablist" aria-label="Kategori filtresi"></div>
+
+        <div class="tools-grid" id="toolsGrid"></div>
+      </div>
+    </section>
+
+    <section id="durum" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">CANLI TAKİP</p>
+            <h2>Modül Durumu</h2>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-online"></i> Çalışıyor</span>
+            <span><i class="dot dot-updating"></i> Güncelleniyor</span>
+            <span><i class="dot dot-down"></i> Bakımda</span>
+          </div>
+        </div>
+
+        <div class="status-table-wrap">
+          <table class="status-table">
+            <thead>
+              <tr>
+                <th>Modül</th>
+                <th>Kategori</th>
+                <th>Sürüm</th>
+                <th>Platform</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="statusTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="neden" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">PRENSİPLER</p>
+            <h2>Neden Overclocked?</h2>
+          </div>
+        </div>
+
+        <div class="principles-grid">
+          <article class="principle">
+            <span class="principle-num">01</span>
+            <h3>Gerçekten Ücretsiz</h3>
+            <p>Kısaltılmış link zincirleri, sahte bekleme ekranları veya gizli abonelik yok. İstediğin aracı tek tıkla aç.</p>
+          </article>
+          <article class="principle">
+            <span class="principle-num">02</span>
+            <h3>Şeffaf Sürüm Takibi</h3>
+            <p>Her modülün sürüm numarası, değişiklik notu ve SHA-256 doğrulama özeti indirmeden önce açıkça gösterilir.</p>
+          </article>
+          <article class="principle">
+            <span class="principle-num">03</span>
+            <h3>Sade ve Hızlı Arayüz</h3>
+            <p>Göz yoran efektler yerine odaklanmış karanlık tema, anlık filtreleme ve mobil uyumlu temiz yapı.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="sss" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">BİLGİ</p>
+            <h2>Sıkça Sorulan Sorular</h2>
+          </div>
+        </div>
+
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">OVERCLOCKED</span>
+        <span class="footer-copy">© 2026 Overclocked. Tüm araçlar ücretsiz paylaşılır.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#araclar">Araçlar</a>
+        <a href="#durum">Durum</a>
+        <a href="#" id="footerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://github.com/hakyurek933-bot/Overclocked" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- İndirme / Detay Modalı -->
+  <div class="modal-backdrop" id="toolModal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" id="modalCategory">—</p>
+          <h3 id="modalTitle">—</h3>
+        </div>
+        <button class="icon-btn" id="modalClose" aria-label="Kapat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-desc" id="modalDesc">—</p>
+
+      <div class="modal-meta" id="modalMeta"></div>
+
+      <div class="checksum-box">
+        <div class="checksum-top">
+          <span class="telemetry-label">SHA-256 DOĞRULAMA</span>
+          <button class="copy-btn" id="copyHashBtn" type="button">Kopyala</button>
+        </div>
+        <code id="modalHash">—</code>
+      </div>
+
+      <div class="changelog-box">
+        <span class="telemetry-label">DEĞİŞİKLİK NOTLARI</span>
+        <ul id="modalChangelog"></ul>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modalCloseSecondary" type="button">Vazgeç</button>
+        <a class="btn btn-primary" id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <span>İndir (.zip)</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
