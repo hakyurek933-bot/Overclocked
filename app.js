@@ -3,8 +3,13 @@
   if (!cfg) return;
 
   const LS = {
-    comments: "oc_comments_v3"
+    tools: "oc_tools_v4",
+    comments: "oc_comments_v4",
+    bcast: "oc_bcast_v4",
+    bans: "oc_bans_v4",
+    adminUnlocked: "oc_admin_v4"
   };
+  const AUTH_SALT = "oc_salt_2026:";
 
   const statusMeta = {
     online: { label: "Çalışıyor", cls: "dot-online" },
@@ -28,9 +33,19 @@
     }
   }
 
-  // Ürünler her zaman data.js üzerinden gelir (ziyaretçiler değiştiremez)
-  const tools = cfg.tools || [];
+  async function hashPassword(plain) {
+    const data = new TextEncoder().encode(AUTH_SALT + plain);
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  let tools = readLS(LS.tools, cfg.tools || []);
   let comments = readLS(LS.comments, cfg.defaultComments || []);
+  let broadcast = readLS(LS.bcast, cfg.defaultBroadcast || null);
+  let bannedUsers = readLS(LS.bans, cfg.defaultBannedUsers || []);
+  let isAdmin = readLS(LS.adminUnlocked, false) === true;
 
   let activeCategory = "Tümü";
   let searchQuery = "";
@@ -38,6 +53,9 @@
 
   const categoriesList = ["Tümü", ...cfg.categoryCards.map((c) => c.id)];
 
+  const broadcastBar = document.getElementById("broadcastBar");
+  const broadcastBadge = document.getElementById("broadcastBadge");
+  const broadcastText = document.getElementById("broadcastText");
   const categoryGrid = document.getElementById("categoryGrid");
   const filterBar = document.getElementById("filterBar");
   const toolsGrid = document.getElementById("toolsGrid");
@@ -46,6 +64,7 @@
   const faqList = document.getElementById("faqList");
   const searchInput = document.getElementById("searchInput");
   const commentCategory = document.getElementById("commentCategory");
+  const prodCategory = document.getElementById("prodCategory");
   const commentHint = document.getElementById("commentHint");
   const toast = document.getElementById("toast");
 
@@ -56,7 +75,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.hidden = true;
-    }, 2400);
+    }, 2600);
   }
 
   // Discord links
@@ -65,15 +84,33 @@
     if (el) el.href = cfg.discordUrl;
   });
 
-  // Populate comment categories
+  // Populate selects
   commentCategory.innerHTML =
     `<option value="Genel">Genel</option>` +
     cfg.categoryCards.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join("");
+  prodCategory.innerHTML = cfg.categoryCards
+    .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`)
+    .join("");
 
   function roleBadge(roleKey) {
     const r = cfg.roles[roleKey] || cfg.roles.uye;
     return `<span class="role-badge ${r.cls}">${r.label}</span>`;
   }
+
+  function renderBroadcast() {
+    if (!broadcast || !broadcast.message) {
+      broadcastBar.hidden = true;
+      return;
+    }
+    broadcastBadge.textContent = broadcast.type || "DUYURU";
+    broadcastText.textContent = broadcast.message;
+    broadcastBar.classList.toggle("is-warning", broadcast.type === "BAKIM");
+    broadcastBar.hidden = false;
+  }
+
+  document.getElementById("broadcastCloseBtn").addEventListener("click", () => {
+    broadcastBar.hidden = true;
+  });
 
   function updateStats() {
     document.getElementById("statActiveCount").textContent = tools.length;
@@ -135,7 +172,9 @@
     });
 
     if (!filtered.length) {
-      toolsGrid.innerHTML = `<div class="empty-state">Bu kategoride veya aramada eşleşen ürün bulunamadı.</div>`;
+      toolsGrid.innerHTML = tools.length
+        ? `<div class="empty-state">Bu kategoride veya aramada eşleşen ürün bulunamadı.</div>`
+        : `<div class="empty-state">Henüz ürün eklenmedi. Yeni ürünler yakında burada yayınlanacak.</div>`;
       return;
     }
 
@@ -167,6 +206,10 @@
   }
 
   function renderStatusTable() {
+    if (!tools.length) {
+      statusTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-dim);">Henüz aktif modül bulunmuyor.</td></tr>`;
+      return;
+    }
     statusTableBody.innerHTML = tools
       .map((tool) => {
         const st = statusMeta[tool.status] || statusMeta.online;
@@ -203,6 +246,7 @@
             <p class="comment-text">${escapeHtml(c.text)}</p>
             <div class="comment-foot">
               <button type="button" class="like-btn" data-like="${escapeHtml(c.id)}">▲ Beğen (${c.likes || 0})</button>
+              ${isAdmin ? `<button type="button" class="btn btn-danger-ghost" data-del-comment="${escapeHtml(c.id)}">Sil</button>` : ""}
             </div>
           </article>
         `;
@@ -219,6 +263,15 @@
         }
       });
     });
+    wallFeed.querySelectorAll("[data-del-comment]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        comments = comments.filter((c) => c.id !== btn.dataset.delComment);
+        writeLS(LS.comments, comments);
+        renderComments();
+        updateStats();
+        showToast("Yorum silindi.");
+      });
+    });
   }
 
   function renderFaq() {
@@ -232,6 +285,61 @@
         `
       )
       .join("");
+  }
+
+  function renderAdminLists() {
+    const adminToolsList = document.getElementById("adminToolsList");
+    if (adminToolsList) {
+      adminToolsList.innerHTML = tools.length
+        ? tools
+            .map(
+              (t) => `
+                <div class="admin-list-item">
+                  <div>
+                    <strong>${escapeHtml(t.name)}</strong>
+                    <span class="muted"> · ${escapeHtml(t.category)} · ${escapeHtml(t.version)}</span>
+                  </div>
+                  <button type="button" class="btn btn-danger-ghost" data-admin-del-tool="${escapeHtml(t.id)}">Sil</button>
+                </div>
+              `
+            )
+            .join("")
+        : `<div class="admin-list-item"><span class="muted">Henüz ürün eklenmedi.</span></div>`;
+
+      adminToolsList.querySelectorAll("[data-admin-del-tool]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tools = tools.filter((t) => t.id !== btn.dataset.adminDelTool);
+          writeLS(LS.tools, tools);
+          renderAll();
+          showToast("Ürün silindi.");
+        });
+      });
+    }
+
+    const bannedList = document.getElementById("bannedList");
+    if (bannedList) {
+      bannedList.innerHTML = bannedUsers.length
+        ? bannedUsers
+            .map(
+              (name) => `
+                <div class="admin-list-item">
+                  <span><strong>${escapeHtml(name)}</strong></span>
+                  <button type="button" class="btn btn-danger-ghost" data-unban="${escapeHtml(name)}">Banı Kaldır</button>
+                </div>
+              `
+            )
+            .join("")
+        : `<div class="admin-list-item"><span class="muted">Yasaklı kullanıcı yok.</span></div>`;
+
+      bannedList.querySelectorAll("[data-unban]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          bannedUsers = bannedUsers.filter((n) => n !== btn.dataset.unban);
+          writeLS(LS.bans, bannedUsers);
+          renderAdminLists();
+          showToast("Yasak kaldırıldı.");
+        });
+      });
+    }
   }
 
   // Modal helpers
@@ -285,7 +393,7 @@
     dlBtn.onclick = (ev) => {
       if (!tool.downloadUrl || tool.downloadUrl.startsWith("#")) {
         ev.preventDefault();
-        showToast("İndirme linki yakında eklenecek (data.js).");
+        showToast("İndirme linki henüz eklenmedi.");
       }
     };
 
@@ -303,18 +411,135 @@
     }
   });
 
-  // Comment submit (no login required)
+  // Admin Gate
+  document.getElementById("openAdminGateBtn").addEventListener("click", () => {
+    if (isAdmin) {
+      renderAdminLists();
+      openModal("adminPanelModal");
+    } else {
+      document.getElementById("adminLoginError").textContent = "";
+      document.getElementById("adminPassInput").value = "";
+      openModal("adminLoginModal");
+    }
+  });
+
+  document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pass = document.getElementById("adminPassInput").value;
+    const hash = await hashPassword(pass);
+    if (hash !== cfg.adminAuthHash) {
+      document.getElementById("adminLoginError").textContent = "Şifre hatalı.";
+      return;
+    }
+    isAdmin = true;
+    writeLS(LS.adminUnlocked, true);
+    closeModal("adminLoginModal");
+    renderAll();
+    openModal("adminPanelModal");
+    showToast("Admin paneli açıldı.");
+  });
+
+  document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+    isAdmin = false;
+    writeLS(LS.adminUnlocked, false);
+    closeModal("adminPanelModal");
+    renderAll();
+    showToast("Admin oturumu kapatıldı.");
+  });
+
+  // Admin Tabs
+  document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.adminTab;
+      document.querySelectorAll("[data-admin-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".admin-pane").forEach((p) => (p.hidden = p.id !== `pane-${target}`));
+    });
+  });
+
+  // Broadcast Form
+  document.getElementById("bcastForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const type = document.getElementById("bcastType").value;
+    const message = document.getElementById("bcastMessage").value.trim();
+    if (!message) return;
+    broadcast = { type, message };
+    writeLS(LS.bcast, broadcast);
+    renderBroadcast();
+    showToast("Broadcast yayınlandı!");
+  });
+
+  document.getElementById("clearBcastBtn").addEventListener("click", () => {
+    if (!isAdmin) return;
+    broadcast = null;
+    writeLS(LS.bcast, null);
+    renderBroadcast();
+    document.getElementById("bcastMessage").value = "";
+    showToast("Duyuru kaldırıldı.");
+  });
+
+  // Add Product Form
+  document.getElementById("addProductForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const rawTags = document.getElementById("prodTags").value;
+    const newTool = {
+      id: "oc-" + Date.now(),
+      name: document.getElementById("prodName").value.trim(),
+      category: document.getElementById("prodCategory").value,
+      version: document.getElementById("prodVersion").value.trim(),
+      size: document.getElementById("prodSize").value.trim(),
+      status: document.getElementById("prodStatus").value,
+      platform: "Win 10 / 11",
+      updated: "Bugün",
+      downloadUrl: document.getElementById("prodUrl").value.trim(),
+      description: document.getElementById("prodDesc").value.trim(),
+      tags: rawTags ? rawTags.split(",").map((t) => t.trim()).filter(Boolean) : ["Ücretsiz"],
+      sha256: "Doğrulama özeti eklenecek",
+      changelog: ["Yeni ürün eklendi."]
+    };
+    tools.unshift(newTool);
+    writeLS(LS.tools, tools);
+    e.target.reset();
+    activeCategory = "Tümü";
+    renderAll();
+    showToast("Ürün başarıyla eklendi.");
+  });
+
+  // Ban Form
+  document.getElementById("banForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const name = document.getElementById("banInput").value.trim();
+    if (!name) return;
+    if (!bannedUsers.some((u) => u.toLowerCase() === name.toLowerCase())) {
+      bannedUsers.push(name);
+      writeLS(LS.bans, bannedUsers);
+    }
+    e.target.reset();
+    renderAdminLists();
+    showToast(`${name} yasaklandı.`);
+  });
+
+  // Comment submit (checks ban list)
   document.getElementById("commentForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const rawAuthor = document.getElementById("commentAuthor").value.trim();
     const author = rawAuthor || "Misafir";
+
+    if (bannedUsers.some((u) => u.toLowerCase() === author.toLowerCase())) {
+      commentHint.textContent = "Bu kullanıcı adı yönetici tarafından yasaklandı.";
+      showToast("Bu kullanıcı yorum yapamaz.");
+      return;
+    }
+
     const text = document.getElementById("commentText").value.trim();
     if (!text) return;
 
     comments.unshift({
       id: "c-" + Date.now(),
       author,
-      role: "uye",
+      role: isAdmin ? "kurucu" : "uye",
       category: commentCategory.value,
       rating: Number(document.getElementById("commentRating").value),
       text,
@@ -344,12 +569,14 @@
   }
 
   function renderAll() {
+    renderBroadcast();
     renderCategories();
     renderFilters();
     renderTools();
     renderStatusTable();
     renderComments();
     renderFaq();
+    renderAdminLists();
     updateStats();
   }
 

@@ -14,6 +14,15 @@
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
 
+  <!-- Canlı Broadcast / Güncelleme Duyuru Bandı -->
+  <div class="broadcast-bar" id="broadcastBar" hidden>
+    <div class="container broadcast-inner">
+      <span class="broadcast-badge" id="broadcastBadge">DUYURU</span>
+      <span class="broadcast-text" id="broadcastText">—</span>
+      <button type="button" class="broadcast-close" id="broadcastCloseBtn" aria-label="Duyuruyu kapat">×</button>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Overclocked Ana Sayfa">
@@ -237,6 +246,7 @@
         <a href="#duvar">Topluluk</a>
         <a href="#" id="footerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
         <a href="https://github.com/hakyurek933-bot/Overclocked" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" class="footer-admin-link" id="openAdminGateBtn">Yönetim</button>
       </div>
     </div>
   </footer>
@@ -271,6 +281,139 @@
       <div class="modal-footer">
         <button class="btn btn-ghost" data-close="toolModal" type="button">Kapat</button>
         <a class="btn btn-primary" id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer">İndir (.zip)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yönetici Giriş Kapısı -->
+  <div class="modal-backdrop" id="adminLoginModal" hidden>
+    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">YÖNETİM</p>
+          <h3 id="adminLoginTitle">Admin Doğrulama</h3>
+        </div>
+        <button class="icon-btn" data-close="adminLoginModal" aria-label="Kapat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="adminLoginForm" class="stack-form">
+        <div class="form-row">
+          <label for="adminPassInput">Yönetici Şifresi</label>
+          <input type="password" id="adminPassInput" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <p class="form-error" id="adminLoginError"></p>
+        <button type="submit" class="btn btn-primary">Paneli Aç</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Paneli (Bcast, Ürün, Ban) -->
+  <div class="modal-backdrop" id="adminPanelModal" hidden>
+    <div class="modal-panel modal-lg" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">KURUCU KONTROL MERKEZİ</p>
+          <h3 id="adminPanelTitle">Admin Paneli</h3>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="adminLogoutBtn">Çıkış</button>
+          <button class="icon-btn" data-close="adminPanelModal" aria-label="Kapat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-admin-tab="bcast">Duyuru (Bcast)</button>
+        <button type="button" class="auth-tab" data-admin-tab="products">Ürünler</button>
+        <button type="button" class="auth-tab" data-admin-tab="ban">Ban &amp; Moderasyon</button>
+      </div>
+
+      <!-- Broadcast Sekmesi -->
+      <div class="admin-pane" id="pane-bcast">
+        <form id="bcastForm" class="stack-form">
+          <div class="form-row">
+            <label for="bcastType">Duyuru Tipi</label>
+            <select id="bcastType">
+              <option value="GÜNCELLEME">Güncelleme</option>
+              <option value="DUYURU">Duyuru</option>
+              <option value="BAKIM">Bakım / Uyarı</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="bcastMessage">Broadcast Mesajı</label>
+            <textarea id="bcastMessage" rows="3" placeholder="Örn: v2.5 güncellemesi yayınlandı! Yeni araçlar eklendi." required></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="clearBcastBtn">Duyuruyu Kaldır</button>
+            <button type="submit" class="btn btn-primary">Broadcast Yayınla</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Ürünler Sekmesi -->
+      <div class="admin-pane" id="pane-products" hidden>
+        <form id="addProductForm" class="stack-form">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="prodName">Ürün Adı</label>
+              <input type="text" id="prodName" placeholder="Örn: OC CS2 Toolkit" required />
+            </div>
+            <div class="form-row">
+              <label for="prodCategory">Kategori</label>
+              <select id="prodCategory"></select>
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-row">
+              <label for="prodVersion">Sürüm</label>
+              <input type="text" id="prodVersion" placeholder="v1.0.0" required />
+            </div>
+            <div class="form-row">
+              <label for="prodSize">Boyut</label>
+              <input type="text" id="prodSize" placeholder="12.0 MB" required />
+            </div>
+            <div class="form-row">
+              <label for="prodStatus">Durum</label>
+              <select id="prodStatus">
+                <option value="online">Çalışıyor</option>
+                <option value="updating">Güncelleniyor</option>
+                <option value="down">Bakımda</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="prodUrl">İndirme Linki</label>
+            <input type="text" id="prodUrl" placeholder="https://..." required />
+          </div>
+          <div class="form-row">
+            <label for="prodDesc">Açıklama</label>
+            <textarea id="prodDesc" rows="2" placeholder="Ürün açıklaması..." required></textarea>
+          </div>
+          <div class="form-row">
+            <label for="prodTags">Etiketler (virgülle ayır)</label>
+            <input type="text" id="prodTags" placeholder="Ücretsiz, Güncel" />
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">+ Ürünü Ekle</button>
+          </div>
+        </form>
+        <div class="admin-list" id="adminToolsList"></div>
+      </div>
+
+      <!-- Ban & Moderasyon Sekmesi -->
+      <div class="admin-pane" id="pane-ban" hidden>
+        <form id="banForm" class="ban-row">
+          <input type="text" id="banInput" placeholder="Yasaklanacak takma ad (ör: spamci)" required />
+          <button type="submit" class="btn btn-primary btn-sm">Banla</button>
+        </form>
+        <p class="telemetry-label" style="margin: 16px 0 8px;">YASAKLI KULLANICILAR</p>
+        <div class="admin-list" id="bannedList"></div>
       </div>
     </div>
   </div>
