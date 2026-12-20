@@ -337,14 +337,44 @@
         </div>
       </div>
 
-      <div class="admin-tabs" role="tablist">
-        <button type="button" class="auth-tab active" data-admin-tab="bcast">Duyuru (Bcast)</button>
+      <div class="admin-tabs admin-tabs-4" role="tablist">
+        <button type="button" class="auth-tab active" data-admin-tab="stats">İstatistikler</button>
+        <button type="button" class="auth-tab" data-admin-tab="bcast">Duyuru (Bcast)</button>
         <button type="button" class="auth-tab" data-admin-tab="products">Ürünler</button>
         <button type="button" class="auth-tab" data-admin-tab="ban">Ban &amp; Moderasyon</button>
       </div>
 
+      <!-- İstatistikler Sekmesi -->
+      <div class="admin-pane" id="pane-stats">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <span class="telemetry-label">TOPLAM GİRİŞ (GERÇEK)</span>
+            <strong id="adminStatVisits">—</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="telemetry-label">BUGÜNKÜ GİRİŞ</span>
+            <strong id="adminStatToday">—</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="telemetry-label">KAYITLI ÜYE</span>
+            <strong id="adminStatUsers">—</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="telemetry-label">TOPLAM YORUM</span>
+            <strong id="adminStatComments">—</strong>
+          </div>
+        </div>
+        <div class="admin-stat-meta">
+          <span>Sayaç Kaynağı: <strong id="adminStatSource">Yükleniyor...</strong></span>
+          <span>Son Yenileme: <strong id="adminStatUpdated">—</strong></span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" id="refreshStatsBtn">Yenile</button>
+        </div>
+      </div>
+
       <!-- Broadcast Sekmesi -->
-      <div class="admin-pane" id="pane-bcast">
+      <div class="admin-pane" id="pane-bcast" hidden>
         <form id="bcastForm" class="stack-form">
           <div class="form-row">
             <label for="bcastType">Duyuru Tipi</label>

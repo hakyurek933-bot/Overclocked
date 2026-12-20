@@ -8,8 +8,60 @@
     tools: "oc_tools_v5",
     comments: "oc_comments_v5",
     bcast: "oc_bcast_v5",
-    bans: "oc_bans_v5"
+    bans: "oc_bans_v5",
+    visitsLocal: "oc_visits_local_v1"
   };
+  const VISIT_API_BASE = "https://api.counterapi.dev/v1/overclocked-win-site/visits";
+  const todayKey = new Date().toISOString().slice(0, 10);
+
+  let visitStats = {
+    total: 0,
+    today: 0,
+    source: "Yerel"
+  };
+
+  async function trackVisit(increment) {
+    const local = readLS(LS.visitsLocal, { total: 0, byDay: {} });
+    if (increment) {
+      local.total = (local.total || 0) + 1;
+      local.byDay[todayKey] = (local.byDay[todayKey] || 0) + 1;
+      writeLS(LS.visitsLocal, local);
+    }
+    visitStats.total = local.total || 0;
+    visitStats.today = local.byDay[todayKey] || 0;
+    visitStats.source = "Yerel Sayaç";
+
+    try {
+      const endpoint = increment ? `${VISIT_API_BASE}/up` : VISIT_API_BASE;
+      const res = await fetch(endpoint, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.count === "number") {
+          visitStats.total = data.count;
+          visitStats.source = "Canlı Sayaç (CounterAPI)";
+        }
+      }
+    } catch {
+      // Offline or blocked: fallback cleanly to local counter
+    }
+    renderAdminStats();
+  }
+
+  function renderAdminStats() {
+    const vEl = document.getElementById("adminStatVisits");
+    const tEl = document.getElementById("adminStatToday");
+    const uEl = document.getElementById("adminStatUsers");
+    const cEl = document.getElementById("adminStatComments");
+    const sEl = document.getElementById("adminStatSource");
+    const upEl = document.getElementById("adminStatUpdated");
+    if (!vEl) return;
+    vEl.textContent = visitStats.total.toLocaleString("tr-TR");
+    tEl.textContent = visitStats.today.toLocaleString("tr-TR");
+    uEl.textContent = users.length.toLocaleString("tr-TR");
+    cEl.textContent = comments.length.toLocaleString("tr-TR");
+    sEl.textContent = visitStats.source;
+    upEl.textContent = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  }
   const AUTH_SALT = "oc_salt_2026:";
 
   const statusMeta = {
@@ -660,8 +712,18 @@
     renderComments();
     renderFaq();
     renderAdminLists();
+    renderAdminStats();
     updateStats();
   }
 
+  const refreshStatsBtn = document.getElementById("refreshStatsBtn");
+  if (refreshStatsBtn) {
+    refreshStatsBtn.addEventListener("click", () => {
+      trackVisit(false);
+      showToast("İstatistikler yenilendi.");
+    });
+  }
+
   renderAll();
+  trackVisit(true);
 })();
