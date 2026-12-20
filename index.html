@@ -337,11 +337,12 @@
         </div>
       </div>
 
-      <div class="admin-tabs admin-tabs-4" role="tablist">
+      <div class="admin-tabs admin-tabs-5" role="tablist">
         <button type="button" class="auth-tab active" data-admin-tab="stats">İstatistikler</button>
-        <button type="button" class="auth-tab" data-admin-tab="bcast">Duyuru (Bcast)</button>
+        <button type="button" class="auth-tab" data-admin-tab="bcast">Duyuru</button>
         <button type="button" class="auth-tab" data-admin-tab="products">Ürünler</button>
-        <button type="button" class="auth-tab" data-admin-tab="ban">Ban &amp; Moderasyon</button>
+        <button type="button" class="auth-tab" data-admin-tab="ban">Ban</button>
+        <button type="button" class="auth-tab" data-admin-tab="account">Hesap</button>
       </div>
 
       <!-- İstatistikler Sekmesi -->
@@ -453,6 +454,30 @@
         </form>
         <p class="telemetry-label" style="margin: 16px 0 8px;">YASAKLI KULLANICILAR</p>
         <div class="admin-list" id="bannedList"></div>
+      </div>
+
+      <!-- Hesap / Şifre Değiştirme Sekmesi -->
+      <div class="admin-pane" id="pane-account" hidden>
+        <form id="changePasswordForm" class="stack-form">
+          <div class="form-row">
+            <label for="curPassInput">Mevcut Şifre</label>
+            <input type="password" id="curPassInput" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="newPassInput">Yeni Şifre</label>
+              <input type="password" id="newPassInput" placeholder="En az 6 karakter" minlength="6" required autocomplete="new-password" />
+            </div>
+            <div class="form-row">
+              <label for="newPassConfirmInput">Yeni Şifre (Tekrar)</label>
+              <input type="password" id="newPassConfirmInput" placeholder="Tekrar yazın" minlength="6" required autocomplete="new-password" />
+            </div>
+          </div>
+          <p class="form-error" id="changePassError"></p>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Şifreyi Güncelle</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

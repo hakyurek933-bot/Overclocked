@@ -716,6 +716,46 @@
     updateStats();
   }
 
+  // Change Password Form (Admin Account)
+  const changePasswordForm = document.getElementById("changePasswordForm");
+  if (changePasswordForm) {
+    changePasswordForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin || !session) return;
+      const errEl = document.getElementById("changePassError");
+      errEl.textContent = "";
+
+      const curPass = document.getElementById("curPassInput").value;
+      const newPass = document.getElementById("newPassInput").value;
+      const confirmPass = document.getElementById("newPassConfirmInput").value;
+
+      if (newPass.length < 6) {
+        errEl.textContent = "Yeni şifre en az 6 karakter olmalı.";
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errEl.textContent = "Yeni şifreler birbiriyle eşleşmiyor.";
+        return;
+      }
+
+      const idx = users.findIndex((u) => u.username.toLowerCase() === session.username.toLowerCase());
+      if (idx === -1) {
+        errEl.textContent = "Hesap bulunamadı.";
+        return;
+      }
+      const curHash = await hashPassword(curPass);
+      if (users[idx].passwordHash !== curHash) {
+        errEl.textContent = "Mevcut şifre hatalı.";
+        return;
+      }
+
+      users[idx].passwordHash = await hashPassword(newPass);
+      writeLS(LS.users, users);
+      e.target.reset();
+      showToast("Şifren başarıyla güncellendi.");
+    });
+  }
+
   const refreshStatsBtn = document.getElementById("refreshStatsBtn");
   if (refreshStatsBtn) {
     refreshStatsBtn.addEventListener("click", () => {

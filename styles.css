@@ -1,23 +1,23 @@
 :root {
-  --bg: #070709;
-  --bg-alt: #0b0b0f;
-  --surface: #111116;
-  --surface-hover: #17171e;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #f3f3f6;
-  --text-muted: #9292a0;
-  --text-dim: #666675;
-  --accent: #ff4d2e;
-  --accent-hover: #ff6347;
-  --accent-soft: rgba(255, 77, 46, 0.12);
-  --vip: #f59e0b;
-  --vip-soft: rgba(245, 158, 11, 0.12);
+  --bg: #08080a;
+  --bg-alt: #0c0c0f;
+  --surface: #121216;
+  --surface-hover: #18181e;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text: #f4f4f6;
+  --text-muted: #9a9aa6;
+  --text-dim: #686875;
+  --accent: #f95738;
+  --accent-hover: #ff6b4e;
+  --accent-soft: rgba(249, 87, 56, 0.11);
+  --vip: #eab308;
+  --vip-soft: rgba(234, 179, 8, 0.12);
   --online: #22c55e;
-  --updating: #f59e0b;
+  --updating: #eab308;
   --down: #ef4444;
-  --radius: 10px;
-  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-sm: 5px;
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -192,6 +192,12 @@ a { color: inherit; text-decoration: none; }
 }
 .admin-tabs-4 {
   grid-template-columns: repeat(4, 1fr);
+}
+.admin-tabs-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+@media (max-width: 640px) {
+  .admin-tabs-5 { grid-template-columns: repeat(2, 1fr); }
 }
 .admin-stats-grid {
   display: grid;
