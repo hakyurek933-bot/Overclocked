@@ -3,22 +3,6 @@ window.OVERCLOCKED_CONFIG = {
   discordUrl: "https://discord.gg/Sn4jpk8BrV",
   lastCheck: "20 Ara 2026",
 
-  // Kullanıcılar (şifreler düz metin yerine tuzlanmış SHA-256 hash olarak saklanır)
-  defaultUsers: [
-    {
-      username: "kurucu",
-      email: "kurucu@overclocked.win",
-      passwordHash: "f5c51fbe9ef61f6ca5331c4162dc910e505f0f3666408cce31570048dedcaf13",
-      role: "kurucu"
-    },
-    {
-      username: "booster_pro",
-      email: "booster@overclocked.win",
-      passwordHash: "12763dd31baab7fed2ec2959a7d85024b276c6865aaae74449c20fdee588e387",
-      role: "booster"
-    }
-  ],
-
   roles: {
     kurucu: { label: "KURUCU", cls: "role-founder" },
     yonetici: { label: "YÖNETİCİ", cls: "role-admin" },
@@ -266,12 +250,12 @@ window.OVERCLOCKED_CONFIG = {
       a: "Evet. Overclocked üzerindeki tüm araçlar ücretsiz paylaşılır. Reklam duvarı veya kısaltılmış link zinciri yoktur."
     },
     {
-      q: "Kurucu Paneli ile nasıl ürün eklerim?",
-      a: "Sağ üstten Giriş Yap'a tıklayıp yetkili kurucu hesabınızla giriş yapın. Header'da açılan Kurucu Paneli butonundan yeni ürün ekleyebilir veya mevcut ürünleri silebilirsiniz."
+      q: "Ürünler nasıl eklenir veya güncellenir?",
+      a: "Sadece site sahibi tarafından GitHub reposundaki data.js dosyasından yönetilir. Dışarıdan hesap girişi veya yetkisiz ürün ekleme kapalıdır."
     },
     {
-      q: "Canlı veritabanı bağlayabilir miyim?",
-      a: "Bu sürüm Vercel'de sıfır kurulumla çalışması için localStorage kullanır. İsterseniz daha sonra Supabase veya Firebase bağlayarak tüm kullanıcıların aynı ürünleri ve yorumları görmesini sağlayabilirsiniz."
+      q: "Destek veya istek için nereye yazabilirim?",
+      a: "Topluluk Duvarı'na yorum bırakabilir veya Discord sunucumuzdan bize doğrudan ulaşabilirsiniz."
     }
   ]
 };

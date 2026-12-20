@@ -33,9 +33,12 @@
         <a href="#sss">SSS</a>
       </nav>
 
-      <div class="header-actions" id="headerAuthArea">
-        <button type="button" class="btn btn-sm btn-ghost" id="openLoginBtn">Giriş Yap</button>
-        <button type="button" class="btn btn-sm btn-primary" id="openRegisterBtn">Kayıt Ol</button>
+      <div class="header-actions">
+        <a href="#durum" class="status-pill">
+          <span class="dot dot-online"></span>
+          <span>Sistemler Aktif</span>
+        </a>
+        <a href="#" class="btn btn-sm btn-primary" id="headerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
       </div>
     </div>
   </header>
@@ -123,7 +126,6 @@
               </svg>
               <input type="search" id="searchInput" placeholder="Ürün veya oyun ara..." autocomplete="off" />
             </div>
-            <button type="button" class="btn btn-sm btn-primary" id="inlineAdminBtn" hidden>+ Ürün Ekle</button>
           </div>
         </div>
 
@@ -140,11 +142,15 @@
             <p class="eyebrow">YORUMLAR</p>
             <h2>Topluluk Duvarı</h2>
           </div>
-          <span class="mono-muted" id="wallStatusNote">Yorum yazmak için giriş yapın.</span>
+          <span class="mono-muted">Görüşünü veya isteklerini hemen paylaş.</span>
         </div>
 
         <div class="wall-layout">
           <form class="wall-form" id="commentForm">
+            <div class="form-row">
+              <label for="commentAuthor">Takma Ad</label>
+              <input type="text" id="commentAuthor" placeholder="Örn: emre_val (opsiyonel)" maxlength="24" />
+            </div>
             <div class="form-row">
               <label for="commentCategory">Kategori</label>
               <select id="commentCategory"></select>
@@ -161,7 +167,7 @@
             </div>
             <div class="form-row">
               <label for="commentText">Mesajın</label>
-              <textarea id="commentText" rows="3" placeholder="Deneyimini veya isteğini yaz..." required></textarea>
+              <textarea id="commentText" rows="3" placeholder="Deneyimini veya isteğini yaz..." maxlength="360" required></textarea>
             </div>
             <button type="submit" class="btn btn-primary" id="submitCommentBtn">Yorumu Gönder</button>
             <p class="form-hint" id="commentHint"></p>
@@ -269,108 +275,7 @@
     </div>
   </div>
 
-  <!-- Giriş / Kayıt Modalı -->
-  <div class="modal-backdrop" id="authModal" hidden>
-    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-      <div class="modal-header">
-        <div>
-          <p class="eyebrow">HESAP</p>
-          <h3 id="authModalTitle">Giriş Yap</h3>
-        </div>
-        <button class="icon-btn" data-close="authModal" aria-label="Kapat">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" data-auth-mode="login">Giriş Yap</button>
-        <button type="button" class="auth-tab" data-auth-mode="register">Kayıt Ol</button>
-      </div>
-
-      <form id="authForm" class="stack-form">
-        <div class="form-row">
-          <label for="authUsername">Kullanıcı Adı</label>
-          <input type="text" id="authUsername" placeholder="Örn: kurucu" required />
-        </div>
-        <div class="form-row" id="authEmailRow" hidden>
-          <label for="authEmail">E-posta</label>
-          <input type="email" id="authEmail" placeholder="ornek@mail.com" />
-        </div>
-        <div class="form-row">
-          <label for="authPassword">Şifre</label>
-          <input type="password" id="authPassword" placeholder="••••••••" required />
-        </div>
-        <p class="form-error" id="authError"></p>
-        <button type="submit" class="btn btn-primary" id="authSubmitBtn">Giriş Yap</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Kurucu Paneli (Ürün Ekleme) Modalı -->
-  <div class="modal-backdrop" id="adminModal" hidden>
-    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-      <div class="modal-header">
-        <div>
-          <p class="eyebrow">KURUCU PANELİ</p>
-          <h3 id="adminModalTitle">Yeni Ürün Ekle</h3>
-        </div>
-        <button class="icon-btn" data-close="adminModal" aria-label="Kapat">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-
-      <form id="addProductForm" class="stack-form">
-        <div class="form-grid-2">
-          <div class="form-row">
-            <label for="prodName">Ürün Adı</label>
-            <input type="text" id="prodName" placeholder="Örn: OC CS2 Bypass" required />
-          </div>
-          <div class="form-row">
-            <label for="prodCategory">Kategori</label>
-            <select id="prodCategory"></select>
-          </div>
-        </div>
-        <div class="form-grid-3">
-          <div class="form-row">
-            <label for="prodVersion">Sürüm</label>
-            <input type="text" id="prodVersion" placeholder="v1.0.0" required />
-          </div>
-          <div class="form-row">
-            <label for="prodSize">Boyut</label>
-            <input type="text" id="prodSize" placeholder="12.0 MB" required />
-          </div>
-          <div class="form-row">
-            <label for="prodStatus">Durum</label>
-            <select id="prodStatus">
-              <option value="online">Çalışıyor</option>
-              <option value="updating">Güncelleniyor</option>
-              <option value="down">Bakımda</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <label for="prodUrl">İndirme Linki</label>
-          <input type="text" id="prodUrl" placeholder="https://..." required />
-        </div>
-        <div class="form-row">
-          <label for="prodDesc">Açıklama</label>
-          <textarea id="prodDesc" rows="2" placeholder="Ürün hakkında kısa bilgi..." required></textarea>
-        </div>
-        <div class="form-row">
-          <label for="prodTags">Etiketler (virgülle ayır)</label>
-          <input type="text" id="prodTags" placeholder="Ücretsiz, Güncel, FPS" />
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-ghost" data-close="adminModal" type="button">İptal</button>
-          <button class="btn btn-primary" type="submit">Ürünü Yayınla</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>
