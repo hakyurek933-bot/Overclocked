@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overclocked — Ücretsiz Oyun Araçları &amp; Modüller</title>
-  <meta name="description" content="Overclocked: Reklamsız, ücretsiz, yüksek performanslı ve güncel oyun araçları platformu." />
+  <title>Overclocked — Ücretsiz Oyun Araçları &amp; Topluluk</title>
+  <meta name="description" content="Overclocked: Valorant, LoL, CS2, Roblox, Minecraft ve CraftRise için ücretsiz, reklamsız araçlar ve topluluk platformu." />
   <meta name="theme-color" content="#070709" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,18 +26,16 @@
       </a>
 
       <nav class="nav-links" aria-label="Ana menü">
-        <a href="#araclar">Araçlar</a>
+        <a href="#kategoriler">Kategoriler</a>
+        <a href="#araclar">Ürünler</a>
+        <a href="#duvar">Topluluk Duvarı</a>
         <a href="#durum">Durum</a>
-        <a href="#neden">Neden Biz?</a>
         <a href="#sss">SSS</a>
       </nav>
 
-      <div class="header-actions">
-        <a href="#durum" class="status-pill" id="globalStatusPill">
-          <span class="dot dot-online"></span>
-          <span>Sistemler Aktif</span>
-        </a>
-        <a href="#" class="btn btn-sm btn-primary" id="headerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
+      <div class="header-actions" id="headerAuthArea">
+        <button type="button" class="btn btn-sm btn-ghost" id="openLoginBtn">Giriş Yap</button>
+        <button type="button" class="btn btn-sm btn-primary" id="openRegisterBtn">Kayıt Ol</button>
       </div>
     </div>
   </header>
@@ -48,7 +46,7 @@
         <div class="hero-kicker">
           <span class="mono-tag">BUILD 2026.12</span>
           <span class="sep">/</span>
-          <span class="mono-muted">ÜCRETSİZ &amp; AÇIK ERİŞİM</span>
+          <span class="mono-muted">ÜCRETSİZ &amp; TOPLULUK ODAKLI</span>
         </div>
 
         <h1 class="hero-title">
@@ -58,66 +56,124 @@
         </h1>
 
         <p class="hero-sub">
-          Piyasadaki reklam dolu, kırık ve karmaşık ücretsiz sitelere inat;
-          tek noktadan güncel, temiz ve hızlı erişilebilir Overclocked araç kütüphanesi.
+          Valorant, CS2, League of Legends, Roblox, Minecraft ve CraftRise için
+          reklamsız, düzenli ve tek noktadan erişilebilir Overclocked platformu.
         </p>
 
         <div class="hero-cta">
-          <a href="#araclar" class="btn btn-primary btn-lg">
-            <span>Araçları İncele</span>
+          <a href="#kategoriler" class="btn btn-primary btn-lg">
+            <span>Kategorileri Keşfet</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M5 12h14M13 6l6 6-6 6"/>
             </svg>
           </a>
-          <a href="#" class="btn btn-ghost btn-lg" id="heroDiscordBtn" target="_blank" rel="noopener noreferrer">
-            Topluluğa Katıl
-          </a>
+          <a href="#duvar" class="btn btn-ghost btn-lg">Topluluk Duvarı</a>
+          <a href="#" class="btn btn-ghost btn-lg" id="heroDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
         </div>
 
         <div class="telemetry-strip" aria-label="Platform özeti">
           <div class="telemetry-item">
-            <span class="telemetry-label">AKTİF ARAÇ</span>
+            <span class="telemetry-label">TOPLAM ÜRÜN</span>
             <span class="telemetry-value" id="statActiveCount">—</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">KATEGORİ</span>
+            <span class="telemetry-value" id="statCatCount">8</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">TOPLULUK YORUMU</span>
+            <span class="telemetry-value" id="statCommentCount">—</span>
           </div>
           <div class="telemetry-item">
             <span class="telemetry-label">FİYAT</span>
             <span class="telemetry-value">%0 <small>FREE</small></span>
           </div>
-          <div class="telemetry-item">
-            <span class="telemetry-label">SON KONTROL</span>
-            <span class="telemetry-value" id="statLastCheck">Bugün</span>
-          </div>
-          <div class="telemetry-item">
-            <span class="telemetry-label">DESTEK</span>
-            <span class="telemetry-value">Win 10 / 11</span>
-          </div>
         </div>
       </div>
     </section>
 
+    <!-- Kategoriler Vitrin -->
+    <section id="kategoriler" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">VİTRİN</p>
+            <h2>Oyun Kategorileri</h2>
+          </div>
+          <p class="head-note">İlgilendiğin kategoriye tıkla, ürünler anında filtrelensin.</p>
+        </div>
+
+        <div class="cat-grid" id="categoryGrid"></div>
+      </div>
+    </section>
+
+    <!-- Ürünler -->
     <section id="araclar" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="eyebrow">KÜTÜPHANE</p>
-            <h2>Tüm Araçlar</h2>
+            <h2>Tüm Ürünler</h2>
           </div>
-          <div class="search-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-3.5-3.5"></path>
-            </svg>
-            <input type="search" id="searchInput" placeholder="Araç veya oyun ara..." autocomplete="off" />
+          <div class="tools-controls">
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <input type="search" id="searchInput" placeholder="Ürün veya oyun ara..." autocomplete="off" />
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="inlineAdminBtn" hidden>+ Ürün Ekle</button>
           </div>
         </div>
 
         <div class="filter-bar" id="filterBar" role="tablist" aria-label="Kategori filtresi"></div>
-
         <div class="tools-grid" id="toolsGrid"></div>
       </div>
     </section>
 
-    <section id="durum" class="section section-alt">
+    <!-- Topluluk Duvarı -->
+    <section id="duvar" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">YORUMLAR</p>
+            <h2>Topluluk Duvarı</h2>
+          </div>
+          <span class="mono-muted" id="wallStatusNote">Yorum yazmak için giriş yapın.</span>
+        </div>
+
+        <div class="wall-layout">
+          <form class="wall-form" id="commentForm">
+            <div class="form-row">
+              <label for="commentCategory">Kategori</label>
+              <select id="commentCategory"></select>
+            </div>
+            <div class="form-row">
+              <label for="commentRating">Puan</label>
+              <select id="commentRating">
+                <option value="5">5 / 5 — Çok İyi</option>
+                <option value="4">4 / 5 — İyi</option>
+                <option value="3">3 / 5 — Orta</option>
+                <option value="2">2 / 5 — Gelişmeli</option>
+                <option value="1">1 / 5 — Kötü</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="commentText">Mesajın</label>
+              <textarea id="commentText" rows="3" placeholder="Deneyimini veya isteğini yaz..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="submitCommentBtn">Yorumu Gönder</button>
+            <p class="form-hint" id="commentHint"></p>
+          </form>
+
+          <div class="wall-feed" id="wallFeed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Canlı Durum -->
+    <section id="durum" class="section">
       <div class="container">
         <div class="section-head">
           <div>
@@ -148,35 +204,7 @@
       </div>
     </section>
 
-    <section id="neden" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">PRENSİPLER</p>
-            <h2>Neden Overclocked?</h2>
-          </div>
-        </div>
-
-        <div class="principles-grid">
-          <article class="principle">
-            <span class="principle-num">01</span>
-            <h3>Gerçekten Ücretsiz</h3>
-            <p>Kısaltılmış link zincirleri, sahte bekleme ekranları veya gizli abonelik yok. İstediğin aracı tek tıkla aç.</p>
-          </article>
-          <article class="principle">
-            <span class="principle-num">02</span>
-            <h3>Şeffaf Sürüm Takibi</h3>
-            <p>Her modülün sürüm numarası, değişiklik notu ve SHA-256 doğrulama özeti indirmeden önce açıkça gösterilir.</p>
-          </article>
-          <article class="principle">
-            <span class="principle-num">03</span>
-            <h3>Sade ve Hızlı Arayüz</h3>
-            <p>Göz yoran efektler yerine odaklanmış karanlık tema, anlık filtreleme ve mobil uyumlu temiz yapı.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
+    <!-- SSS -->
     <section id="sss" class="section section-alt">
       <div class="container">
         <div class="section-head">
@@ -198,15 +226,16 @@
         <span class="footer-copy">© 2026 Overclocked. Tüm araçlar ücretsiz paylaşılır.</span>
       </div>
       <div class="footer-links">
-        <a href="#araclar">Araçlar</a>
-        <a href="#durum">Durum</a>
+        <a href="#kategoriler">Kategoriler</a>
+        <a href="#araclar">Ürünler</a>
+        <a href="#duvar">Topluluk</a>
         <a href="#" id="footerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
         <a href="https://github.com/hakyurek933-bot/Overclocked" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <!-- İndirme / Detay Modalı -->
+  <!-- İndirme Modalı -->
   <div class="modal-backdrop" id="toolModal" hidden>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
@@ -214,17 +243,14 @@
           <p class="eyebrow" id="modalCategory">—</p>
           <h3 id="modalTitle">—</h3>
         </div>
-        <button class="icon-btn" id="modalClose" aria-label="Kapat">
+        <button class="icon-btn" data-close="toolModal" aria-label="Kapat">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6 6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
-
       <p class="modal-desc" id="modalDesc">—</p>
-
       <div class="modal-meta" id="modalMeta"></div>
-
       <div class="checksum-box">
         <div class="checksum-top">
           <span class="telemetry-label">SHA-256 DOĞRULAMA</span>
@@ -232,21 +258,122 @@
         </div>
         <code id="modalHash">—</code>
       </div>
-
       <div class="changelog-box">
         <span class="telemetry-label">DEĞİŞİKLİK NOTLARI</span>
         <ul id="modalChangelog"></ul>
       </div>
-
       <div class="modal-footer">
-        <button class="btn btn-ghost" id="modalCloseSecondary" type="button">Vazgeç</button>
-        <a class="btn btn-primary" id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer">
-          <span>İndir (.zip)</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-          </svg>
-        </a>
+        <button class="btn btn-ghost" data-close="toolModal" type="button">Kapat</button>
+        <a class="btn btn-primary" id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer">İndir (.zip)</a>
       </div>
+    </div>
+  </div>
+
+  <!-- Giriş / Kayıt Modalı -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">HESAP</p>
+          <h3 id="authModalTitle">Giriş Yap</h3>
+        </div>
+        <button class="icon-btn" data-close="authModal" aria-label="Kapat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Giriş Yap</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Kayıt Ol</button>
+      </div>
+
+      <form id="authForm" class="stack-form">
+        <div class="form-row">
+          <label for="authUsername">Kullanıcı Adı</label>
+          <input type="text" id="authUsername" placeholder="Örn: kurucu" required />
+        </div>
+        <div class="form-row" id="authEmailRow" hidden>
+          <label for="authEmail">E-posta</label>
+          <input type="email" id="authEmail" placeholder="ornek@mail.com" />
+        </div>
+        <div class="form-row">
+          <label for="authPassword">Şifre</label>
+          <input type="password" id="authPassword" placeholder="••••••••" required />
+        </div>
+        <p class="form-error" id="authError"></p>
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn">Giriş Yap</button>
+      </form>
+
+      <div class="demo-creds">
+        <span>Demo Kurucu: <code>kurucu</code> / <code>admin123</code></span>
+        <span>Demo Booster: <code>booster_pro</code> / <code>booster123</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kurucu Paneli (Ürün Ekleme) Modalı -->
+  <div class="modal-backdrop" id="adminModal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">KURUCU PANELİ</p>
+          <h3 id="adminModalTitle">Yeni Ürün Ekle</h3>
+        </div>
+        <button class="icon-btn" data-close="adminModal" aria-label="Kapat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="addProductForm" class="stack-form">
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="prodName">Ürün Adı</label>
+            <input type="text" id="prodName" placeholder="Örn: OC CS2 Bypass" required />
+          </div>
+          <div class="form-row">
+            <label for="prodCategory">Kategori</label>
+            <select id="prodCategory"></select>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-row">
+            <label for="prodVersion">Sürüm</label>
+            <input type="text" id="prodVersion" placeholder="v1.0.0" required />
+          </div>
+          <div class="form-row">
+            <label for="prodSize">Boyut</label>
+            <input type="text" id="prodSize" placeholder="12.0 MB" required />
+          </div>
+          <div class="form-row">
+            <label for="prodStatus">Durum</label>
+            <select id="prodStatus">
+              <option value="online">Çalışıyor</option>
+              <option value="updating">Güncelleniyor</option>
+              <option value="down">Bakımda</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="prodUrl">İndirme Linki</label>
+          <input type="text" id="prodUrl" placeholder="https://..." required />
+        </div>
+        <div class="form-row">
+          <label for="prodDesc">Açıklama</label>
+          <textarea id="prodDesc" rows="2" placeholder="Ürün hakkında kısa bilgi..." required></textarea>
+        </div>
+        <div class="form-row">
+          <label for="prodTags">Etiketler (virgülle ayır)</label>
+          <input type="text" id="prodTags" placeholder="Ücretsiz, Güncel, FPS" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close="adminModal" type="button">İptal</button>
+          <button class="btn btn-primary" type="submit">Ürünü Yayınla</button>
+        </div>
+      </form>
     </div>
   </div>
 

@@ -2,37 +2,136 @@ window.OVERCLOCKED_CONFIG = {
   brand: "Overclocked",
   discordUrl: "https://discord.gg/Sn4jpk8BrV",
   lastCheck: "20 Ara 2026",
-  categories: ["Tümü", "Valorant", "CS2", "Spoofer", "FPS & Sistem", "Utility"],
+
+  // Kurucu hesabı (Giriş ekranından bu bilgilerle giriş yapınca Kurucu Paneli açılır)
+  defaultUsers: [
+    {
+      username: "kurucu",
+      email: "kurucu@overclocked.win",
+      password: "admin123",
+      role: "kurucu"
+    },
+    {
+      username: "booster_pro",
+      email: "booster@overclocked.win",
+      password: "booster123",
+      role: "booster"
+    }
+  ],
+
+  roles: {
+    kurucu: { label: "KURUCU", cls: "role-founder" },
+    yonetici: { label: "YÖNETİCİ", cls: "role-admin" },
+    booster: { label: "BOOSTER", cls: "role-booster" },
+    uye: { label: "ÜYE", cls: "role-member" }
+  },
+
+  categoryCards: [
+    {
+      id: "VALORANT",
+      badge: "SHOOTER",
+      title: "VALORANT",
+      desc: "Skin, Hesap & Araçlar",
+      cta: "Ürünleri İncele"
+    },
+    {
+      id: "LEAGUE OF LEGENDS",
+      badge: "MOBA",
+      title: "LEAGUE OF LEGENDS",
+      desc: "Hesap & Premium Araçlar",
+      cta: "Ürünleri İncele"
+    },
+    {
+      id: "COUNTER STRIKE 2",
+      badge: "SHOOTER",
+      title: "COUNTER STRIKE 2",
+      desc: "Skin, Hesap & Bypass",
+      cta: "Ürünleri İncele"
+    },
+    {
+      id: "ROBLOX",
+      badge: "RBLX",
+      title: "ROBLOX",
+      desc: "Roblox ürünler barındırır",
+      cta: "Ürünleri İncele"
+    },
+    {
+      id: "BOOSTER ÖZEL",
+      badge: "VIP BOOSTER",
+      title: "BOOSTER ÖZEL",
+      desc: "VIP İndirimli & Özel Ürünler",
+      cta: "VIP Alanı",
+      vip: true
+    },
+    {
+      id: "EKSTRA",
+      badge: "EKSTRA",
+      title: "EKSTRA",
+      desc: "Ekstra ürünler barındırır",
+      cta: "Ürünleri İncele"
+    },
+    {
+      id: "MİNECRAFT",
+      badge: "MC",
+      title: "MİNECRAFT",
+      desc: "Minecraft ürünler barındırır",
+      cta: "Ürünleri İncele"
+    },
+    {
+      id: "CRAFTRISE",
+      badge: "CR",
+      title: "CRAFTRISE",
+      desc: "CraftRise config, texture & araçlar",
+      cta: "Ürünleri İncele"
+    }
+  ],
+
   tools: [
     {
       id: "oc-val-core",
-      name: "OC Core Overlay",
-      category: "Valorant",
+      name: "OC Valorant Overlay",
+      category: "VALORANT",
       status: "online",
       version: "v2.4.1",
       size: "14.2 MB",
       platform: "Win 10 / 11",
       updated: "20 Ara 2026",
-      description: "Düşük gecikmeli arayüz ve yapılandırma profilleri sunan sade masaüstü yardımcı aracı.",
-      tags: ["Ücretsiz", "Hızlı", "Profil Desteği"],
+      description: "Düşük gecikmeli arayüz, yapılandırma profilleri ve hızlı ayar geçişi.",
+      tags: ["Ücretsiz", "Hızlı", "Profil"],
       sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       downloadUrl: "#dosya-ekle-oc-val-core",
       changelog: [
         "Yeni yama için uyumluluk güncellendi.",
-        "Bellek kullanımı %18 düşürüldü.",
-        "Arayüz tepki süresi iyileştirildi."
+        "Bellek kullanımı %18 düşürüldü."
+      ]
+    },
+    {
+      id: "oc-lol-pack",
+      name: "OC LoL Utility Suite",
+      category: "LEAGUE OF LEGENDS",
+      status: "online",
+      version: "v1.6.0",
+      size: "11.5 MB",
+      platform: "Win 10 / 11",
+      updated: "19 Ara 2026",
+      description: "Rün profilleri, hesap yöneticisi ve sade performans ayarları.",
+      tags: ["Ücretsiz", "MOBA", "Güncel"],
+      sha256: "7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730",
+      downloadUrl: "#dosya-ekle-oc-lol-pack",
+      changelog: [
+        "Yeni sezon rün presetleri eklendi."
       ]
     },
     {
       id: "oc-cs2-suite",
       name: "OC CS2 Toolkit",
-      category: "CS2",
+      category: "COUNTER STRIKE 2",
       status: "online",
       version: "v1.9.0",
       size: "9.8 MB",
       platform: "Win 10 / 11",
       updated: "19 Ara 2026",
-      description: "Otomatik config yöneticisi, crosshair kütüphanesi ve FPS optimizasyon paketi.",
+      description: "Autoexec yöneticisi, crosshair kütüphanesi ve FPS optimizasyon paketi.",
       tags: ["Ücretsiz", "Config", "Hafif"],
       sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
       downloadUrl: "#dosya-ekle-oc-cs2-suite",
@@ -42,93 +141,137 @@ window.OVERCLOCKED_CONFIG = {
       ]
     },
     {
-      id: "oc-spoofer-lite",
-      name: "OC Hardware Cleaner",
-      category: "Spoofer",
-      status: "updating",
-      version: "v3.1.2",
-      size: "18.5 MB",
+      id: "oc-roblox-hub",
+      name: "OC Roblox Optimizer",
+      category: "ROBLOX",
+      status: "online",
+      version: "v1.4.2",
+      size: "5.2 MB",
       platform: "Win 10 / 11",
       updated: "18 Ara 2026",
-      description: "Temiz kurulum ve sistem izlerini sıfırlama işlemleri için tek tıkla çalışan bakım aracı.",
-      tags: ["Bakım", "Otomatik", "Win 11"],
-      sha256: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
-      downloadUrl: "#dosya-ekle-oc-spoofer-lite",
+      description: "FPS unlocker ayarları, grafik presetleri ve hızlı başlatıcı.",
+      tags: ["Ücretsiz", "RBLX", "FPS"],
+      sha256: "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c",
+      downloadUrl: "#dosya-ekle-oc-roblox-hub",
       changelog: [
-        "Yeni Windows 24H2 uyumluluk testi sürüyor.",
-        "Kayıt defteri temizleme hızı artırıldı."
+        "Yüksek yenileme hızı (240Hz+) profili eklendi."
       ]
     },
     {
-      id: "oc-fps-boost",
-      name: "OC FrameBoost",
-      category: "FPS & Sistem",
+      id: "oc-booster-vip",
+      name: "OC Booster Pack",
+      category: "BOOSTER ÖZEL",
+      status: "online",
+      version: "v3.0.0",
+      size: "22.4 MB",
+      platform: "Win 10 / 11",
+      updated: "20 Ara 2026",
+      description: "Discord sunucusuna boost basan üyelere özel tema, erken erişim ve config paketi.",
+      tags: ["VIP", "Booster", "Erken Erişim"],
+      sha256: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+      downloadUrl: "#dosya-ekle-oc-booster-vip",
+      changelog: [
+        "Yeni özel configler ve arayüz paketi eklendi."
+      ]
+    },
+    {
+      id: "oc-extra-fps",
+      name: "OC FrameBoost & Ping",
+      category: "EKSTRA",
       status: "online",
       version: "v4.0.3",
       size: "6.4 MB",
       platform: "Win 10 / 11",
       updated: "17 Ara 2026",
-      description: "Arka plan servislerini düzenleyen, güç planını optimize eden hafif performans aracı.",
-      tags: ["Ücretsiz", "FPS", "Güç Planı"],
+      description: "Arka plan servislerini düzenleyen, güç planı ve DNS gecikmesini optimize eden araç.",
+      tags: ["Ücretsiz", "Sistem", "Ağ"],
       sha256: "fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9",
-      downloadUrl: "#dosya-ekle-oc-fps-boost",
+      downloadUrl: "#dosya-ekle-oc-extra-fps",
       changelog: [
-        "Tek tıkla varsayılan ayarlara dönüş eklendi.",
-        "GPU zamanlayıcı presetleri güncellendi."
+        "Tek tıkla varsayılan ayarlara dönüş eklendi."
       ]
     },
     {
-      id: "oc-net-tuner",
-      name: "OC Ping Tuner",
-      category: "FPS & Sistem",
+      id: "oc-mc-client",
+      name: "OC Minecraft Client",
+      category: "MİNECRAFT",
       status: "online",
-      version: "v1.3.4",
-      size: "4.1 MB",
+      version: "v2.1.0",
+      size: "18.1 MB",
       platform: "Win 10 / 11",
-      updated: "15 Ara 2026",
-      description: "DNS ve ağ adaptörü gecikme ayarlarını kolayca test edip optimize eden araç.",
-      tags: ["Ücretsiz", "Düşük Ping", "Ağ"],
+      updated: "19 Ara 2026",
+      description: "1.8.9 - 1.21 arası FPS odaklı sade profil, mod ve shader paketi.",
+      tags: ["Ücretsiz", "MC", "FPS"],
       sha256: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
-      downloadUrl: "#dosya-ekle-oc-net-tuner",
+      downloadUrl: "#dosya-ekle-oc-mc-client",
       changelog: [
-        "Avrupa sunucuları için hızlı gecikme testi eklendi."
+        "1.21.4 optimizasyon ayarları eklendi."
       ]
     },
     {
-      id: "oc-loader-cli",
-      name: "OC Launcher",
-      category: "Utility",
-      status: "online",
-      version: "v1.1.0",
-      size: "11.0 MB",
+      id: "oc-cr-pack",
+      name: "OC CraftRise FPS Pack",
+      category: "CRAFTRISE",
+      status: "updating",
+      version: "v1.2.5",
+      size: "12.9 MB",
       platform: "Win 10 / 11",
       updated: "20 Ara 2026",
-      description: "Tüm Overclocked araçlarını tek pencereden güncellemek ve başlatmak için merkezi yönetici.",
-      tags: ["Merkezi", "Otomatik Güncelleme"],
+      description: "CraftRise için özel hafif texture pack, PvP ayarları ve gecikme düzenleyici.",
+      tags: ["Ücretsiz", "CraftRise", "PvP"],
       sha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
-      downloadUrl: "#dosya-ekle-oc-loader-cli",
+      downloadUrl: "#dosya-ekle-oc-cr-pack",
       changelog: [
-        "İlk kararlı sürüm yayınlandı.",
-        "Otomatik SHA-256 kontrolü eklendi."
+        "Yeni PvP texture pack test ediliyor."
       ]
     }
   ],
+
+  defaultComments: [
+    {
+      id: "c1",
+      author: "kurucu",
+      role: "kurucu",
+      rating: 5,
+      category: "Genel",
+      text: "Overclocked topluluk duvarına hoş geldiniz. Tüm araçlar ücretsiz ve reklamsız. Görüşlerinizi buraya bırakabilirsiniz.",
+      date: "20 Ara 2026",
+      likes: 14
+    },
+    {
+      id: "c2",
+      author: "booster_pro",
+      role: "booster",
+      rating: 5,
+      category: "COUNTER STRIKE 2",
+      text: "CS2 Toolkit config yedekleme olayı çok temiz olmuş, diğer çöp reklamlı sitelerden sonra ilaç gibi geldi.",
+      date: "20 Ara 2026",
+      likes: 7
+    },
+    {
+      id: "c3",
+      author: "kerem_mc",
+      role: "uye",
+      rating: 5,
+      category: "CRAFTRISE",
+      text: "CraftRise ve Minecraft için sade arayüz mükemmel, güncellemeleri bekliyoruz.",
+      date: "19 Ara 2026",
+      likes: 5
+    }
+  ],
+
   faqs: [
     {
       q: "Gerçekten tamamen ücretsiz mi?",
-      a: "Evet. Overclocked üzerindeki tüm araçlar ücretsiz paylaşılır. Reklam duvarı, kısaltılmış link zinciri veya zorunlu abonelik bulunmaz."
+      a: "Evet. Overclocked üzerindeki tüm araçlar ücretsiz paylaşılır. Reklam duvarı veya kısaltılmış link zinciri yoktur."
     },
     {
-      q: "İndirme linklerini nereden güncelleyebilirim?",
-      a: "Projedeki data.js dosyasında her aracın downloadUrl, version, sha256 ve status alanlarını düzenleyip GitHub'a pushlamanız yeterli. Vercel siteyi otomatik günceller."
+      q: "Kurucu Paneli ile nasıl ürün eklerim?",
+      a: "Sağ üstten Giriş Yap'a tıklayıp kurucu hesabınızla (varsayılan: kurucu / admin123) giriş yapın. Header'da açılan Kurucu Paneli butonundan yeni ürün ekleyebilir veya mevcut ürünleri silebilirsiniz."
     },
     {
-      q: "Güncellemeler ne sıklıkla yayınlanır?",
-      a: "Oyun yamaları veya sistem güncellemelerinden sonra modüller kontrol edilip Durum tablosunda anlık olarak güncellenir."
-    },
-    {
-      q: "Destek veya öneri için nereye yazabilirim?",
-      a: "Discord sunucumuz üzerinden hata bildirimi, yeni araç isteği ve kurulum desteği alabilirsiniz."
+      q: "Canlı veritabanı bağlayabilir miyim?",
+      a: "Bu sürüm Vercel'de sıfır kurulumla çalışması için localStorage kullanır. İsterseniz daha sonra Supabase veya Firebase bağlayarak tüm kullanıcıların aynı ürünleri ve yorumları görmesini sağlayabilirsiniz."
     }
   ]
 };
