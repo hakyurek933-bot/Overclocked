@@ -47,6 +47,8 @@
           <span class="dot dot-online"></span>
           <span>Sistemler Aktif</span>
         </a>
+        <button type="button" class="btn btn-sm btn-ghost" id="headerAdminBtn">Kurucu Girişi</button>
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="headerAdminLogoutBtn" hidden>Çıkış</button>
         <a href="#" class="btn btn-sm btn-primary" id="headerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
       </div>
     </div>
@@ -300,6 +302,10 @@
         </button>
       </div>
       <form id="adminLoginForm" class="stack-form">
+        <div class="form-row">
+          <label for="adminUserInput">Kullanıcı Adı</label>
+          <input type="text" id="adminUserInput" placeholder="kurucu" required autocomplete="username" />
+        </div>
         <div class="form-row">
           <label for="adminPassInput">Yönetici Şifresi</label>
           <input type="password" id="adminPassInput" placeholder="••••••••" required autocomplete="current-password" />

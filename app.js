@@ -411,24 +411,54 @@
     }
   });
 
-  // Admin Gate
-  document.getElementById("openAdminGateBtn").addEventListener("click", () => {
+  function syncAdminHeader() {
+    const hBtn = document.getElementById("headerAdminBtn");
+    const hOut = document.getElementById("headerAdminLogoutBtn");
+    if (!hBtn || !hOut) return;
+    if (isAdmin) {
+      hBtn.textContent = "Admin Paneli";
+      hBtn.classList.remove("btn-ghost");
+      hBtn.classList.add("btn-primary");
+      hOut.hidden = false;
+    } else {
+      hBtn.textContent = "Kurucu Girişi";
+      hBtn.classList.add("btn-ghost");
+      hBtn.classList.remove("btn-primary");
+      hOut.hidden = true;
+    }
+  }
+
+  function openAdminGate() {
     if (isAdmin) {
       renderAdminLists();
       openModal("adminPanelModal");
     } else {
       document.getElementById("adminLoginError").textContent = "";
+      document.getElementById("adminUserInput").value = "";
       document.getElementById("adminPassInput").value = "";
       openModal("adminLoginModal");
     }
+  }
+
+  // Admin Gate (header & footer)
+  document.getElementById("headerAdminBtn").addEventListener("click", openAdminGate);
+  document.getElementById("openAdminGateBtn").addEventListener("click", openAdminGate);
+
+  document.getElementById("headerAdminLogoutBtn").addEventListener("click", () => {
+    isAdmin = false;
+    writeLS(LS.adminUnlocked, false);
+    closeModal("adminPanelModal");
+    renderAll();
+    showToast("Admin oturumu kapatıldı.");
   });
 
   document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const user = document.getElementById("adminUserInput").value.trim().toLowerCase();
     const pass = document.getElementById("adminPassInput").value;
     const hash = await hashPassword(pass);
-    if (hash !== cfg.adminAuthHash) {
-      document.getElementById("adminLoginError").textContent = "Şifre hatalı.";
+    if (user !== "kurucu" || hash !== cfg.adminAuthHash) {
+      document.getElementById("adminLoginError").textContent = "Kullanıcı adı veya şifre hatalı.";
       return;
     }
     isAdmin = true;
@@ -569,6 +599,7 @@
   }
 
   function renderAll() {
+    syncAdminHeader();
     renderBroadcast();
     renderCategories();
     renderFilters();
