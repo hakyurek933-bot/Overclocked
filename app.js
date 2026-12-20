@@ -3,11 +3,12 @@
   if (!cfg) return;
 
   const LS = {
-    tools: "oc_tools_v4",
-    comments: "oc_comments_v4",
-    bcast: "oc_bcast_v4",
-    bans: "oc_bans_v4",
-    adminUnlocked: "oc_admin_v4"
+    users: "oc_users_v5",
+    session: "oc_session_v5",
+    tools: "oc_tools_v5",
+    comments: "oc_comments_v5",
+    bcast: "oc_bcast_v5",
+    bans: "oc_bans_v5"
   };
   const AUTH_SALT = "oc_salt_2026:";
 
@@ -41,11 +42,14 @@
       .join("");
   }
 
+  let users = readLS(LS.users, cfg.defaultUsers || []);
+  let session = readLS(LS.session, null);
   let tools = readLS(LS.tools, cfg.tools || []);
   let comments = readLS(LS.comments, cfg.defaultComments || []);
   let broadcast = readLS(LS.bcast, cfg.defaultBroadcast || null);
   let bannedUsers = readLS(LS.bans, cfg.defaultBannedUsers || []);
-  let isAdmin = readLS(LS.adminUnlocked, false) === true;
+  let isAdmin = Boolean(session && (session.role === "kurucu" || session.role === "yonetici"));
+  let authMode = "login";
 
   let activeCategory = "Tümü";
   let searchQuery = "";
@@ -412,69 +416,117 @@
   });
 
   function syncAdminHeader() {
-    const hBtn = document.getElementById("headerAdminBtn");
-    const hOut = document.getElementById("headerAdminLogoutBtn");
-    if (!hBtn || !hOut) return;
-    if (isAdmin) {
-      hBtn.textContent = "Admin Paneli";
-      hBtn.classList.remove("btn-ghost");
-      hBtn.classList.add("btn-primary");
-      hOut.hidden = false;
+    isAdmin = Boolean(session && (session.role === "kurucu" || session.role === "yonetici"));
+    const area = document.getElementById("headerAuthArea");
+    if (!area) return;
+
+    if (session) {
+      area.innerHTML = `
+        ${isAdmin ? `<button type="button" class="btn btn-sm btn-primary" id="headerAdminBtn">Admin Paneli</button>` : ""}
+        <div class="user-chip">
+          <span>${escapeHtml(session.username)}</span>
+          ${roleBadge(session.role)}
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="headerLogoutBtn">Çıkış</button>
+      `;
+      if (isAdmin) {
+        document.getElementById("headerAdminBtn").addEventListener("click", () => {
+          renderAdminLists();
+          openModal("adminPanelModal");
+        });
+      }
+      document.getElementById("headerLogoutBtn").addEventListener("click", () => {
+        session = null;
+        writeLS(LS.session, null);
+        closeModal("adminPanelModal");
+        renderAll();
+        showToast("Oturum kapatıldı.");
+      });
     } else {
-      hBtn.textContent = "Kurucu Girişi";
-      hBtn.classList.add("btn-ghost");
-      hBtn.classList.remove("btn-primary");
-      hOut.hidden = true;
+      area.innerHTML = `
+        <button type="button" class="btn btn-sm btn-ghost" id="openLoginBtn">Giriş Yap</button>
+        <button type="button" class="btn btn-sm btn-primary" id="openRegisterBtn">Kayıt Ol</button>
+      `;
+      document.getElementById("openLoginBtn").addEventListener("click", () => openAuth("login"));
+      document.getElementById("openRegisterBtn").addEventListener("click", () => openAuth("register"));
     }
   }
 
-  function openAdminGate() {
+  function openAuth(mode) {
+    authMode = mode;
+    document.getElementById("authError").textContent = "";
+    document.querySelectorAll(".auth-tab").forEach((t) => t.classList.toggle("active", t.dataset.authMode === mode));
+    document.getElementById("authEmailRow").hidden = mode !== "register";
+    document.getElementById("authModalTitle").textContent = mode === "login" ? "Giriş Yap" : "Kayıt Ol";
+    document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Giriş Yap" : "Hesap Oluştur";
+    openModal("authModal");
+  }
+
+  document.querySelectorAll(".auth-tab").forEach((t) => {
+    t.addEventListener("click", () => openAuth(t.dataset.authMode));
+  });
+
+  document.getElementById("openAdminGateBtn").addEventListener("click", () => {
     if (isAdmin) {
       renderAdminLists();
       openModal("adminPanelModal");
     } else {
-      document.getElementById("adminLoginError").textContent = "";
-      document.getElementById("adminUserInput").value = "";
-      document.getElementById("adminPassInput").value = "";
-      openModal("adminLoginModal");
+      openAuth("login");
     }
-  }
-
-  // Admin Gate (header & footer)
-  document.getElementById("headerAdminBtn").addEventListener("click", openAdminGate);
-  document.getElementById("openAdminGateBtn").addEventListener("click", openAdminGate);
-
-  document.getElementById("headerAdminLogoutBtn").addEventListener("click", () => {
-    isAdmin = false;
-    writeLS(LS.adminUnlocked, false);
-    closeModal("adminPanelModal");
-    renderAll();
-    showToast("Admin oturumu kapatıldı.");
   });
 
-  document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const user = document.getElementById("adminUserInput").value.trim().toLowerCase();
-    const pass = document.getElementById("adminPassInput").value;
-    const hash = await hashPassword(pass);
-    if (user !== "kurucu" || hash !== cfg.adminAuthHash) {
-      document.getElementById("adminLoginError").textContent = "Kullanıcı adı veya şifre hatalı.";
-      return;
+    const username = document.getElementById("authUserInput").value.trim();
+    const email = document.getElementById("authEmailInput").value.trim();
+    const password = document.getElementById("authPassInput").value;
+    const passwordHash = await hashPassword(password);
+    const errEl = document.getElementById("authError");
+
+    if (authMode === "login") {
+      const found = users.find(
+        (u) =>
+          (u.username.toLowerCase() === username.toLowerCase() ||
+            (u.email && u.email.toLowerCase() === username.toLowerCase())) &&
+          u.passwordHash === passwordHash
+      );
+      if (!found) {
+        errEl.textContent = "Kullanıcı adı veya şifre hatalı.";
+        return;
+      }
+      session = { username: found.username, role: found.role };
+      writeLS(LS.session, session);
+      closeModal("authModal");
+      e.target.reset();
+      renderAll();
+      if (found.role === "kurucu") {
+        showToast("Kurucu olarak giriş yapıldı.");
+      } else {
+        showToast(`Hoş geldin, ${found.username}!`);
+      }
+    } else {
+      if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+        errEl.textContent = "Bu kullanıcı adı zaten alınmış.";
+        return;
+      }
+      const newUser = { username, email, passwordHash, role: "uye" };
+      users.push(newUser);
+      writeLS(LS.users, users);
+      session = { username: newUser.username, role: "uye" };
+      writeLS(LS.session, session);
+      closeModal("authModal");
+      e.target.reset();
+      renderAll();
+      showToast("Hesabın oluşturuldu!");
     }
-    isAdmin = true;
-    writeLS(LS.adminUnlocked, true);
-    closeModal("adminLoginModal");
-    renderAll();
-    openModal("adminPanelModal");
-    showToast("Admin paneli açıldı.");
   });
 
   document.getElementById("adminLogoutBtn").addEventListener("click", () => {
-    isAdmin = false;
-    writeLS(LS.adminUnlocked, false);
+    session = null;
+    writeLS(LS.session, null);
     closeModal("adminPanelModal");
     renderAll();
-    showToast("Admin oturumu kapatıldı.");
+    showToast("Oturum kapatıldı.");
   });
 
   // Admin Tabs

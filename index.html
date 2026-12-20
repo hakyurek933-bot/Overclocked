@@ -42,14 +42,9 @@
         <a href="#sss">SSS</a>
       </nav>
 
-      <div class="header-actions">
-        <a href="#durum" class="status-pill">
-          <span class="dot dot-online"></span>
-          <span>Sistemler Aktif</span>
-        </a>
-        <button type="button" class="btn btn-sm btn-ghost" id="headerAdminBtn">Kurucu Girişi</button>
-        <button type="button" class="btn btn-sm btn-danger-ghost" id="headerAdminLogoutBtn" hidden>Çıkış</button>
-        <a href="#" class="btn btn-sm btn-primary" id="headerDiscordBtn" target="_blank" rel="noopener noreferrer">Discord</a>
+      <div class="header-actions" id="headerAuthArea">
+        <button type="button" class="btn btn-sm btn-ghost" id="openLoginBtn">Giriş Yap</button>
+        <button type="button" class="btn btn-sm btn-primary" id="openRegisterBtn">Kayıt Ol</button>
       </div>
     </div>
   </header>
@@ -287,31 +282,39 @@
     </div>
   </div>
 
-  <!-- Yönetici Giriş Kapısı -->
-  <div class="modal-backdrop" id="adminLoginModal" hidden>
-    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+  <!-- Ortak Giriş / Kayıt Modalı (Üyeler & Kurucu aynı yerden girer) -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
       <div class="modal-header">
         <div>
-          <p class="eyebrow">YÖNETİM</p>
-          <h3 id="adminLoginTitle">Admin Doğrulama</h3>
+          <p class="eyebrow">HESAP</p>
+          <h3 id="authModalTitle">Giriş Yap</h3>
         </div>
-        <button class="icon-btn" data-close="adminLoginModal" aria-label="Kapat">
+        <button class="icon-btn" data-close="authModal" aria-label="Kapat">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6 6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
-      <form id="adminLoginForm" class="stack-form">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Giriş Yap</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Kayıt Ol</button>
+      </div>
+      <form id="authForm" class="stack-form">
         <div class="form-row">
-          <label for="adminUserInput">Kullanıcı Adı</label>
-          <input type="text" id="adminUserInput" placeholder="kurucu" required autocomplete="username" />
+          <label for="authUserInput">Kullanıcı Adı</label>
+          <input type="text" id="authUserInput" placeholder="Kullanıcı adınız" required autocomplete="username" />
+        </div>
+        <div class="form-row" id="authEmailRow" hidden>
+          <label for="authEmailInput">E-posta</label>
+          <input type="email" id="authEmailInput" placeholder="ornek@mail.com" autocomplete="email" />
         </div>
         <div class="form-row">
-          <label for="adminPassInput">Yönetici Şifresi</label>
-          <input type="password" id="adminPassInput" placeholder="••••••••" required autocomplete="current-password" />
+          <label for="authPassInput">Şifre</label>
+          <input type="password" id="authPassInput" placeholder="••••••••" required autocomplete="current-password" />
         </div>
-        <p class="form-error" id="adminLoginError"></p>
-        <button type="submit" class="btn btn-primary">Paneli Aç</button>
+        <p class="form-error" id="authError"></p>
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn">Giriş Yap</button>
       </form>
     </div>
   </div>

@@ -10,8 +10,15 @@ window.OVERCLOCKED_CONFIG = {
     uye: { label: "ÜYE", cls: "role-member" }
   },
 
-  // Yönetici doğrulama özeti (düz metin şifre kodda tutulmaz)
-  adminAuthHash: "f5c51fbe9ef61f6ca5331c4162dc910e505f0f3666408cce31570048dedcaf13",
+  // Varsayılan kullanıcılar (şifreler düz metin yerine tuzlanmış SHA-256 hash olarak saklanır)
+  defaultUsers: [
+    {
+      username: "kurucu",
+      email: "kurucu@overclocked.win",
+      passwordHash: "f5c51fbe9ef61f6ca5331c4162dc910e505f0f3666408cce31570048dedcaf13",
+      role: "kurucu"
+    }
+  ],
 
   // Varsayılan duyuru (boş bırakılabilir)
   defaultBroadcast: null,
