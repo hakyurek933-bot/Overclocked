@@ -14,6 +14,19 @@
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
 
+  <!-- Bakım Modu Ekranı (Admin hariç ziyaretçilere gösterilir) -->
+  <div class="maintenance-overlay" id="maintenanceOverlay" hidden>
+    <div class="maintenance-card">
+      <span class="mono-tag">BAKIM MODU</span>
+      <h2>Kısa bir mola verdik.</h2>
+      <p>Overclocked şu an güncelleniyor ve iyileştiriliyor. Birazdan tekrar aktif olacağız.</p>
+      <div class="maintenance-actions">
+        <a href="#" class="btn btn-primary" id="maintDiscordBtn" target="_blank" rel="noopener noreferrer">Discord'dan Takip Et</a>
+        <button type="button" class="btn btn-ghost" id="maintAdminBtn">Kurucu Girişi</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Canlı Broadcast / Güncelleme Duyuru Bandı -->
   <div class="broadcast-bar" id="broadcastBar" hidden>
     <div class="container broadcast-inner">
@@ -377,13 +390,20 @@
             <strong id="adminStatUsers">—</strong>
           </div>
           <div class="admin-stat-card">
-            <span class="telemetry-label">TOPLAM YORUM</span>
-            <strong id="adminStatComments">—</strong>
+            <span class="telemetry-label">TOPLAM İNDİRME</span>
+            <strong id="adminStatDownloads">0</strong>
           </div>
         </div>
         <div class="admin-stat-meta">
           <span>Sayaç Kaynağı: <strong id="adminStatSource">Yükleniyor...</strong></span>
-          <span>Son Yenileme: <strong id="adminStatUpdated">—</strong></span>
+          <span>Yorum: <strong id="adminStatComments">0</strong> · Güncelleme: <strong id="adminStatUpdated">—</strong></span>
+        </div>
+        <div class="admin-toggle-row">
+          <div>
+            <strong>Bakım Modu</strong>
+            <span class="muted">Açıkken ziyaretçiler bakım ekranını görür.</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" id="toggleMaintBtn">Kapalı</button>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost btn-sm" id="refreshStatsBtn">Yenile</button>
@@ -528,6 +548,7 @@
     </div>
   </div>
 
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Yukarı çık" hidden>↑</button>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="data.js"></script>

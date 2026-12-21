@@ -3,14 +3,16 @@
   if (!cfg) return;
 
   const LS = {
-    users: "oc_users_v6",
-    session: "oc_session_v6",
+    users: "oc_users_v5",
+    session: "oc_session_v5",
     tools: "oc_tools_v5",
     comments: "oc_comments_v5",
     bcast: "oc_bcast_v5",
     bans: "oc_bans_v5",
     giveaways: "oc_giveaways_v1",
-    visitsLocal: "oc_visits_local_v1"
+    visitsLocal: "oc_visits_local_v1",
+    downloads: "oc_downloads_v1",
+    maintenance: "oc_maintenance_v1"
   };
   const VISIT_API_BASE = "https://api.counterapi.dev/v1/overclocked-win-site/visits";
   const todayKey = new Date().toISOString().slice(0, 10);
@@ -55,13 +57,31 @@
     const cEl = document.getElementById("adminStatComments");
     const sEl = document.getElementById("adminStatSource");
     const upEl = document.getElementById("adminStatUpdated");
+    const dEl = document.getElementById("adminStatDownloads");
+    const mBtn = document.getElementById("toggleMaintBtn");
     if (!vEl) return;
     vEl.textContent = visitStats.total.toLocaleString("tr-TR");
     tEl.textContent = visitStats.today.toLocaleString("tr-TR");
     uEl.textContent = users.length.toLocaleString("tr-TR");
     cEl.textContent = comments.length.toLocaleString("tr-TR");
+    if (dEl) {
+      const totalDl = Object.values(downloadsMap).reduce((a, b) => a + (Number(b) || 0), 0);
+      dEl.textContent = totalDl.toLocaleString("tr-TR");
+    }
+    if (mBtn) {
+      mBtn.textContent = maintenanceMode ? "Açık" : "Kapalı";
+      mBtn.classList.toggle("is-on", maintenanceMode);
+    }
     sEl.textContent = visitStats.source;
     upEl.textContent = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function syncMaintenanceOverlay() {
+    const ov = document.getElementById("maintenanceOverlay");
+    if (!ov) return;
+    const shouldBlock = maintenanceMode && !isAdmin;
+    ov.hidden = !shouldBlock;
+    document.body.style.overflow = shouldBlock ? "hidden" : "";
   }
   const AUTH_SALT = "oc_salt_2026:";
 
@@ -102,6 +122,8 @@
   let broadcast = readLS(LS.bcast, cfg.defaultBroadcast || null);
   let bannedUsers = readLS(LS.bans, cfg.defaultBannedUsers || []);
   let giveaways = readLS(LS.giveaways, cfg.defaultGiveaways || []);
+  let downloadsMap = readLS(LS.downloads, {});
+  let maintenanceMode = readLS(LS.maintenance, false) === true;
   let isAdmin = Boolean(session && (session.role === "kurucu" || session.role === "yonetici"));
   let authMode = "login";
 
@@ -574,7 +596,12 @@
       if (!tool.downloadUrl || tool.downloadUrl.startsWith("#")) {
         ev.preventDefault();
         showToast("İndirme linki henüz eklenmedi.");
+        return;
       }
+      downloadsMap[tool.id] = (downloadsMap[tool.id] || 0) + 1;
+      writeLS(LS.downloads, downloadsMap);
+      renderAdminStats();
+      showToast("İndirme başlatıldı.");
     };
 
     document.getElementById("copyHashBtn").textContent = "Kopyala";
@@ -852,6 +879,7 @@
 
   function renderAll() {
     syncAdminHeader();
+    syncMaintenanceOverlay();
     renderBroadcast();
     renderCategories();
     renderFilters();
@@ -902,6 +930,40 @@
       writeLS(LS.users, users);
       e.target.reset();
       showToast("Şifren başarıyla güncellendi.");
+    });
+  }
+
+  const maintDiscordBtn = document.getElementById("maintDiscordBtn");
+  if (maintDiscordBtn) maintDiscordBtn.href = cfg.discordUrl;
+
+  const maintAdminBtn = document.getElementById("maintAdminBtn");
+  if (maintAdminBtn) {
+    maintAdminBtn.addEventListener("click", () => {
+      document.getElementById("maintenanceOverlay").hidden = true;
+      openAuth("login");
+    });
+  }
+
+  const toggleMaintBtn = document.getElementById("toggleMaintBtn");
+  if (toggleMaintBtn) {
+    toggleMaintBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      maintenanceMode = !maintenanceMode;
+      writeLS(LS.maintenance, maintenanceMode);
+      renderAdminStats();
+      syncMaintenanceOverlay();
+      showToast(maintenanceMode ? "Bakım modu açıldı." : "Bakım modu kapatıldı.");
+    });
+  }
+
+  // Scroll to top button
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
+  if (scrollTopBtn) {
+    window.addEventListener("scroll", () => {
+      scrollTopBtn.hidden = window.scrollY < 420;
+    }, { passive: true });
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
