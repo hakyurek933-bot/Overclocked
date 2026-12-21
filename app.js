@@ -3,8 +3,8 @@
   if (!cfg) return;
 
   const LS = {
-    users: "oc_users_v5",
-    session: "oc_session_v5",
+    users: "oc_users_v6",
+    session: "oc_session_v6",
     tools: "oc_tools_v5",
     comments: "oc_comments_v5",
     bcast: "oc_bcast_v5",
