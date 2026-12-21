@@ -115,13 +115,24 @@
       .join("");
   }
 
+  function mergeById(remoteList, localList) {
+    const out = [];
+    const seen = new Set();
+    for (const item of [...(remoteList || []), ...(localList || [])]) {
+      if (!item || !item.id || seen.has(item.id)) continue;
+      seen.add(item.id);
+      out.push(item);
+    }
+    return out;
+  }
+
   let users = readLS(LS.users, cfg.defaultUsers || []);
   let session = readLS(LS.session, null);
-  let tools = readLS(LS.tools, cfg.tools || []);
-  let comments = readLS(LS.comments, cfg.defaultComments || []);
-  let broadcast = readLS(LS.bcast, cfg.defaultBroadcast || null);
-  let bannedUsers = readLS(LS.bans, cfg.defaultBannedUsers || []);
-  let giveaways = readLS(LS.giveaways, cfg.defaultGiveaways || []);
+  let tools = mergeById(cfg.tools, readLS(LS.tools, []));
+  let comments = mergeById(cfg.defaultComments, readLS(LS.comments, []));
+  let broadcast = readLS(LS.bcast, null) || cfg.defaultBroadcast || null;
+  let bannedUsers = Array.from(new Set([...(cfg.defaultBannedUsers || []), ...readLS(LS.bans, [])]));
+  let giveaways = mergeById(cfg.defaultGiveaways, readLS(LS.giveaways, []));
   let downloadsMap = readLS(LS.downloads, {});
   let maintenanceMode = readLS(LS.maintenance, false) === true;
   let isAdmin = Boolean(session && (session.role === "kurucu" || session.role === "yonetici"));
