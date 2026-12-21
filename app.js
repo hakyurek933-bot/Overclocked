@@ -967,6 +967,33 @@
     });
   }
 
+  // Export current state as data.js so everyone on all browsers sees it after pushing to GitHub
+  const exportDataJsBtn = document.getElementById("exportDataJsBtn");
+  if (exportDataJsBtn) {
+    exportDataJsBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      const exportedConfig = {
+        ...cfg,
+        tools,
+        defaultComments: comments,
+        defaultBroadcast: broadcast,
+        defaultBannedUsers: bannedUsers,
+        defaultGiveaways: giveaways
+      };
+      const fileContent = `window.OVERCLOCKED_CONFIG = ${JSON.stringify(exportedConfig, null, 2)};\n`;
+      const blob = new Blob([fileContent], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "data.js";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("data.js indirildi! GitHub'a yükleyince herkeste görünür.");
+    });
+  }
+
   const refreshStatsBtn = document.getElementById("refreshStatsBtn");
   if (refreshStatsBtn) {
     refreshStatsBtn.addEventListener("click", () => {
